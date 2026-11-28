@@ -4,7 +4,10 @@
 
 Built with **zero external dependencies** using pure HTML5, CSS3, and modular Vanilla JavaScript (ES6+), featuring a strict separation between the portable **Data Core** and the **Presentation Layer**.
 
-🔗 **Live Demo:** `https://nostrovskaia.github.io/engineering-lab/` *(RU)* | `https://nostrovskaia.github.io/engineering-lab/?lang=en` *(EN)*
+🔗 **Live Demo:** 
+[*(RU)*](https://nostrovskaia.github.io/engineering-lab/)  | [*(EN)*](https://nostrovskaia.github.io/engineering-lab/?lang=en)
+
+<img width="1440" height="900" alt="Снимок экрана 2026-11-29 в 02 38 24" src="https://github.com/user-attachments/assets/7d162f23-0e9a-4320-a1a6-67da9f1bd22e" />
 
 ---
 
