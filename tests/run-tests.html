@@ -79,10 +79,10 @@
       assertEqual(res.isValid, true);
     });
 
-    // 2. Валидация отклоняет битую ссылку на технологию
+     // 2. Валидация отклоняет битую ссылку на технологию
     test('Schema validation catches orphan technology link', () => {
       const broken = JSON.parse(JSON.stringify(mockDb));
-      broken.recordTechnologies.technology_id = 'non-existent';
+      broken.recordTechnologies[0].technology_id = 'non-existent';
       const res = validateDatabase(broken);
       assertEqual(res.isValid, false);
     });
@@ -92,7 +92,7 @@
       const f = { ...createDefaultFilterState(), query: 'kafka framework' };
       const res = applyFilters(mockDb, f);
       assertEqual(res.length, 1);
-      assertEqual(res.id, 'r1');
+      assertEqual(res[0].id, 'r1');
     });
 
     // 4. Фильтр технологий ANY vs ALL
