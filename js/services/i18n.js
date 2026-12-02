@@ -136,11 +136,90 @@ const DICTIONARY = {
     lvl_Applied: 'Applied',
     lvl_Professional: 'Professional',
   },
+  const TRAVEL_OVERRIDES = {
+  ru: {
+    search_placeholder: 'Поиск по поездкам, странам, городам, заметкам...',
+    filter_tech: 'Города и локации',
+    filter_levels: 'Формат отпуска',
+    filter_domains: 'Страны',
+    filter_types: 'Тип поездки',
+    no_techs: 'Нет городов',
+    no_domains: 'Нет стран',
+    empty_db: 'Дневник путешествий пока пуст',
+    btn_load_sample: 'Загрузить демо-поездки (RU)',
+    sec_exp: 'Зимовки и длительное проживание',
+    sec_sub: 'Путешествия, туры и уикенды',
+    lbl_domains: 'Страны (через запятую)',
+    lbl_techs: 'Города и формат посещения',
+    btn_add_tech: '+ Город / Локация',
+    lbl_company: 'Страна / Регион',
+    lbl_role: 'Маршрут / База',
+    lbl_current: 'Сейчас нахожусь здесь',
+    lbl_resp: 'Маршрут и программа',
+    lbl_achiev: 'Главные впечатления и хайлайты',
+    lbl_org: 'Авиакомпания / Организатор',
+    lbl_topics: 'Посещённые места',
+    lbl_takeaways: 'Советы и заметки на будущее',
+    lbl_stack: 'Посещённые города и формат',
+    no_tech_linked: 'Города не указаны',
+    // Перемаппинг уровней в форматы отпуска
+    lvl_Exposed: 'Транзит / Остановка',
+    lvl_Studied: 'Экскурсионный',
+    lvl_Practiced: 'Активный / Горы',
+    lvl_Applied: 'Workation (Удалёнка)',
+    lvl_Professional: 'Пляжный / Релакс',
+  },
+  en: {
+    search_placeholder: 'Search trips, countries, cities, notes...',
+    filter_tech: 'Cities & Locations',
+    filter_levels: 'Trip Style',
+    filter_domains: 'Countries',
+    filter_types: 'Trip Type',
+    no_techs: 'No cities',
+    no_domains: 'No countries',
+    empty_db: 'Travel timeline is empty',
+    btn_load_sample: 'Load Demo Trips (EN)',
+    sec_exp: 'Long Stays & Living Abroad',
+    sec_sub: 'Trips, Tours & Weekends',
+    lbl_domains: 'Countries (comma-separated)',
+    lbl_techs: 'Cities & Trip Style',
+    btn_add_tech: '+ City / Location',
+    lbl_company: 'Country / Region',
+    lbl_role: 'Route / Base',
+    lbl_current: 'Currently here',
+    lbl_resp: 'Itinerary & Highlights',
+    lbl_achiev: 'Memorable Moments',
+    lbl_org: 'Airline / Organizer',
+    lbl_topics: 'Places Visited',
+    lbl_takeaways: 'Travel Tips & Notes',
+    lbl_stack: 'Visited Cities & Style',
+    no_tech_linked: 'No cities linked',
+    lvl_Exposed: 'Stopover / Transit',
+    lvl_Studied: 'Sightseeing',
+    lvl_Practiced: 'Active / Hiking',
+    lvl_Applied: 'Workation',
+    lvl_Professional: 'Beach / Relax',
+  },
 };
 
+}
 class I18nService {
   constructor() {
     this.lang = this._detectInitialLang();
+    this.mode = this._detectMode();
+  }
+
+  _detectMode() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('mode')?.toLowerCase() === 'travel' ? 'travel' : 'career';
+  }
+
+  getMode() {
+    return this.mode;
+  }
+
+  isTravelMode() {
+    return this.mode === 'travel';
   }
 
   _detectInitialLang() {
@@ -166,7 +245,11 @@ class I18nService {
   }
 
   t(key) {
-    return DICTIONARY[this.lang]?.[key] || DICTIONARY.ru[key] || key;
+    const uiLang = this.getUiLang();
+    if (this.mode === 'travel' && TRAVEL_OVERRIDES[uiLang]?.[key]) {
+      return TRAVEL_OVERRIDES[uiLang][key];
+    }
+    return DICTIONARY[uiLang]?.[key] || DICTIONARY.ru[key] || key;
   }
 
   tLevel(levelKey) {
