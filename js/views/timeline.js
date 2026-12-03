@@ -1,115 +1,112 @@
 import { i18n } from '../services/i18n.js';
 
-const MONTHS_BY_LANG = {
-  ru: ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'],
-  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-};
-
-let isDragInitialized = false;
-
-function escapeHtml(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+function truncateLabel(text, maxLen = 38) {
+  if (!text || text.length <= maxLen) return text || '';
+  return text.slice(0, maxLen).trim() + '…';
 }
 
-function truncateText(str, maxLen = 38) {
-  if (!str) return '';
-  return str.length > maxLen ? str.slice(0, maxLen - 1).trim() + '…' : str;
-}
+export function computeTimelineLayout(records, pixelsPerDay) {
+  if (!records || records.length === 0) return null;
 
-export function computeTimelineLayout(records, pixelsPerDay = 1.6) {
-  if (!records.length) return null;
+  const msPerDay = 86400000;
+  const todayMs = Date.now();
+  let minMs = todayMs;
+  let maxMs = todayMs;
 
-  const now = new Date();
-  const items = records.map(rec => {
-    const start = new Date(rec.startDate);
-    const end = rec.endDate ? new Date(rec.endDate) : rec.isCurrent ? now : start;
-    const durationDays = Math.max(1, (end - start) / (1000 * 60 * 60 * 24));
-    const isPoint = durationDays <= 3 && rec.type !== 'Experience';
-
-    return {
-      record: rec,
-      startMs: start.getTime(),
-      endMs: Math.max(start.getTime(), end.getTime()),
-      isPoint,
-    };
+  records.forEach(r => {
+    const start = new Date(r.startDate).getTime();
+    const isOngoing = Boolean(r.isCurrent) || r.status === 'In Progress';
+    const end = isOngoing ? todayMs : r.endDate ? new Date(r.endDate).getTime() : start;
+    if (start < minMs) minMs = start;
+    if (end > maxMs) maxMs = end;
   });
 
-  items.sort((a, b) => a.startMs - b.startMs);
+  minMs -= 60 * msPerDay;
+  maxMs += 90 * msPerDay;
 
-  const msPerDay = 1000 * 60 * 60 * 24;
-  const padMs = 60 * msPerDay;
-  const minMs = Math.min(...items.map(i => i.startMs)) - padMs;
-  const maxMs = Math.max(...items.map(i => i.endMs), now.getTime()) + padMs;
-  const totalWidth = ((maxMs - minMs) / msPerDay) * pixelsPerDay;
+  const totalDays = Math.max(30, Math.ceil((maxMs - minMs) / msPerDay));
+  const totalWidth = Math.max(900, Math.round(totalDays * pixelsPerDay));
+
+  const expRecords = records
+    .filter(r => r.type === 'Experience')
+    .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+  const subRecords = records
+    .filter(r => r.type !== 'Experience')
+    .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
 
   const expLanes = [];
-  let subLaneCounter = 0;
+  const items = [];
 
-  const assignExpLane = item => {
-    const bufferMs = 10 * msPerDay;
-    for (let i = 0; i < expLanes.length; i++) {
-      if (expLanes[i] + bufferMs <= item.startMs) {
-        expLanes[i] = item.endMs;
-        return i;
-      }
+  expRecords.forEach(rec => {
+    const startMs = new Date(rec.startDate).getTime();
+    const isOngoing = Boolean(rec.isCurrent) || rec.status === 'In Progress';
+    const endMs = isOngoing ? todayMs : rec.endDate ? new Date(rec.endDate).getTime() : startMs;
+    const durationDays = Math.max(1, (endMs - startMs) / msPerDay);
+
+    const leftPx = ((startMs - minMs) / msPerDay) * pixelsPerDay;
+    const widthPx = Math.max(28, durationDays * pixelsPerDay);
+
+    let laneIndex = expLanes.findIndex(laneEnd => laneEnd + 16 < leftPx);
+    if (laneIndex === -1) {
+      laneIndex = expLanes.length;
+      expLanes.push(leftPx + widthPx);
+    } else {
+      expLanes[laneIndex] = leftPx + widthPx;
     }
-    expLanes.push(item.endMs);
-    return expLanes.length - 1;
-  };
 
-  const positioned = items.map(item => {
-    const isExp = item.record.type === 'Experience';
-    const laneIndex = isExp ? assignExpLane(item) : subLaneCounter++;
-    const leftPx = ((item.startMs - minMs) / msPerDay) * pixelsPerDay;
-    const widthPx = item.isPoint
-      ? 14
-      : Math.max(28, ((item.endMs - item.startMs) / msPerDay) * pixelsPerDay);
+    items.push({ record: rec, isExp: true, isPoint: false, laneIndex, leftPx, widthPx, startMs, endMs });
+  });
 
-    return { ...item, isExp, laneIndex, leftPx, widthPx };
+  subRecords.forEach((rec, idx) => {
+    const startMs = new Date(rec.startDate).getTime();
+    const isOngoing = Boolean(rec.isCurrent) || rec.status === 'In Progress';
+    const endMs = isOngoing ? todayMs : rec.endDate ? new Date(rec.endDate).getTime() : startMs;
+    const durationDays = Math.max(0, (endMs - startMs) / msPerDay);
+    const isPoint = durationDays <= 3;
+
+    const leftPx = ((startMs - minMs) / msPerDay) * pixelsPerDay;
+    const widthPx = isPoint ? 14 : Math.max(24, durationDays * pixelsPerDay);
+
+    items.push({ record: rec, isExp: false, isPoint, laneIndex: idx, leftPx, widthPx, startMs, endMs });
   });
 
   return {
     minMs,
     maxMs,
-    nowMs: now.getTime(),
+    todayMs,
     totalWidth,
-    pixelsPerDay,
     expLaneCount: Math.max(1, expLanes.length),
-    subLaneCount: Math.max(1, subLaneCounter),
-    items: positioned,
+    subLaneCount: Math.max(1, subRecords.length),
+    items,
   };
 }
 
-export function renderTimeline(container, state, { zoom = 1, selectedId = null, onSelectRecord }) {
-  initDragToScroll(container);
-
+export function renderTimeline(container, state, { zoom, selectedId, onSelectRecord }) {
+  const prevScrollLeft = container.scrollLeft;
   const pixelsPerDay = 1.6 * zoom;
   const layout = computeTimelineLayout(state.records, pixelsPerDay);
 
   if (!layout) {
-    container.innerHTML =
-      '<div class="empty-state"><p>' + escapeHtml(i18n.t('empty_filter')) + '</p></div>';
+    container.innerHTML = '<div class="empty-state"><p>' + i18n.t('empty_filter') + '</p></div>';
     return;
   }
 
-  const msPerDay = 1000 * 60 * 60 * 24;
-  const laneHeight = 42;
-  const headerOffset = 68;
-  const expSectionHeight = layout.expLaneCount * laneHeight + 24;
+  const msPerDay = 86400000;
+  const laneHeight = 46;
+  const headerOffset = 44;
+  const expSectionHeight = layout.expLaneCount * laneHeight + 36;
   const contentHeight = headerOffset + expSectionHeight + layout.subLaneCount * laneHeight + 80;
   const totalHeight = Math.max(container.clientHeight || 0, contentHeight);
 
-  const months = MONTHS_BY_LANG[i18n.getLang()] || MONTHS_BY_LANG.ru;
   const startYear = new Date(layout.minMs).getFullYear();
   const endYear = new Date(layout.maxMs).getFullYear();
-  let gridHtml = '';
+  const months =
+    i18n.getUiLang() === 'ru'
+      ? ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек']
+      : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-    for (let y = startYear; y <= endYear; y++) {
+  let gridHtml = '';
+  for (let y = startYear; y <= endYear; y++) {
     const yearMs = new Date(y + '-01-01').getTime();
     if (yearMs >= layout.minMs && yearMs <= layout.maxMs) {
       const x = ((yearMs - layout.minMs) / msPerDay) * pixelsPerDay;
@@ -141,36 +138,54 @@ export function renderTimeline(container, state, { zoom = 1, selectedId = null, 
     }
   }
 
-
-  const todayX = ((layout.nowMs - layout.minMs) / msPerDay) * pixelsPerDay;
-  const todayLabel = escapeHtml(i18n.t('today'));
-  const todayMarkerHtml =
-    '<div style="position: absolute; left: ' +
+  const todayX = ((layout.todayMs - layout.minMs) / msPerDay) * pixelsPerDay;
+  const todayHtml =
+    '<div class="tl-today-line" style="left: ' +
     todayX +
-    'px; top: 0; bottom: 0; border-left: 1.5px solid #ec4899; box-shadow: 0 0 10px rgba(236, 72, 153, 0.6); z-index: 4; pointer-events: none;">' +
-    '<span style="position: sticky; top: 40px; background: linear-gradient(135deg, #ec4899, #db2777); color: #ffffff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px; margin-left: 5px; box-shadow: 0 0 12px rgba(236, 72, 153, 0.55); font-family: var(--font-mono);">' +
-    todayLabel +
-    '</span>' +
-    '</div>';
+    'px;"><span class="tl-today-label">' +
+    i18n.t('today') +
+    '</span></div>';
 
-  const itemsHtml = layout.items
-    .map(item => {
-      const topPx = item.isExp
-        ? headerOffset + item.laneIndex * laneHeight
-        : headerOffset + expSectionHeight + 36 + item.laneIndex * laneHeight;
+  let itemsHtml = '';
+  layout.items.forEach(item => {
+    const topPx = item.isExp
+      ? headerOffset + 24 + item.laneIndex * laneHeight
+      : headerOffset + expSectionHeight + 24 + item.laneIndex * laneHeight;
 
-      const typeClass = item.record.type.toLowerCase();
-      const pointClass = item.isPoint ? 'tl-item--point' : '';
-      const selectedClass = item.record.id === selectedId ? 'tl-item--selected' : '';
-      const shortTitle = escapeHtml(truncateText(item.record.title, 38));
-      const fullTooltip = escapeHtml(item.record.title + ' (' + item.record.startDate + ')');
+    const typeClass =
+      item.record.type === 'Experience'
+        ? 'tl-item--exp'
+        : item.record.type === 'Project'
+        ? 'tl-item--proj'
+        : 'tl-item--act';
 
-      return (
-        '<div class="tl-item tl-item--' +
+    const selectedClass = item.record.id === selectedId ? ' tl-item--selected' : '';
+    const fullTitle = escapeHtml(item.record.title);
+    const shortTitle = escapeHtml(truncateLabel(item.record.title, 38));
+
+    if (item.isPoint) {
+      itemsHtml +=
+        '<div class="tl-item tl-item--point ' +
         typeClass +
-        ' ' +
-        pointClass +
-        ' ' +
+        selectedClass +
+        '" data-id="' +
+        item.record.id +
+        '" style="left: ' +
+        item.leftPx +
+        'px; top: ' +
+        (topPx + 9) +
+        'px;" title="' +
+        fullTitle +
+        ' (' +
+        item.record.startDate +
+        ')">' +
+        '<span class="tl-point-label">' +
+        shortTitle +
+        '</span></div>';
+    } else {
+      itemsHtml +=
+        '<div class="tl-item ' +
+        typeClass +
         selectedClass +
         '" data-id="' +
         item.record.id +
@@ -181,15 +196,13 @@ export function renderTimeline(container, state, { zoom = 1, selectedId = null, 
         'px; width: ' +
         item.widthPx +
         'px;" title="' +
-        fullTooltip +
+        fullTitle +
         '">' +
-        '<span class="tl-item__label">' +
+        '<span class="tl-item__title">' +
         shortTitle +
-        '</span>' +
-        '</div>'
-      );
-    })
-    .join('');
+        '</span></div>';
+    }
+  });
 
   container.innerHTML =
     '<div class="tl-track" style="width: ' +
@@ -200,17 +213,21 @@ export function renderTimeline(container, state, { zoom = 1, selectedId = null, 
     '<div class="tl-axis">' +
     gridHtml +
     '</div>' +
-    todayMarkerHtml +
-    '<div class="tl-divider tl-divider--exp" style="top: 40px;"><span>' +
-    escapeHtml(i18n.t('sec_exp')) +
-    '</span></div>' +
-    '<div class="tl-divider tl-divider--sub" style="top: ' +
-    (headerOffset + expSectionHeight + 4) +
-    'px;"><span>' +
-    escapeHtml(i18n.t('sec_sub')) +
-    '</span></div>' +
+    todayHtml +
+    '<div class="tl-section-label" style="top: ' +
+    headerOffset +
+    'px;">' +
+    i18n.t('sec_exp') +
+    '</div>' +
+    '<div class="tl-section-label" style="top: ' +
+    (headerOffset + expSectionHeight) +
+    'px;">' +
+    i18n.t('sec_sub') +
+    '</div>' +
     itemsHtml +
     '</div>';
+
+  container.scrollLeft = prevScrollLeft;
 
   container.querySelectorAll('.tl-item').forEach(el => {
     el.addEventListener('click', e => {
@@ -218,6 +235,11 @@ export function renderTimeline(container, state, { zoom = 1, selectedId = null, 
       onSelectRecord(el.dataset.id);
     });
   });
+
+  if (!container.dataset.dragInit) {
+    initDragToScroll(container);
+    container.dataset.dragInit = '1';
+  }
 }
 
 function initDragToScroll(container) {
@@ -251,7 +273,6 @@ function initDragToScroll(container) {
     container.scrollLeft = scrollLeft - walk;
   });
 
-  // Поддержка свайпов на мобильных устройствах и тачпадах
   let touchStartX = 0;
   let touchScrollLeft = 0;
 
@@ -280,3 +301,11 @@ function initDragToScroll(container) {
   });
 }
 
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
