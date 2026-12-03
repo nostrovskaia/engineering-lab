@@ -25,16 +25,38 @@ const drawerPanel = document.getElementById('drawerPanel');
 const drawerTitle = document.getElementById('drawerTitle');
 const drawerContent = document.getElementById('drawerContent');
 const activeFiltersBar = document.getElementById('activeFiltersBar');
+const filterSidebar = document.getElementById('filterSidebar');
+const mobileBackdrop = document.getElementById('mobileBackdrop');
+
+function closeMobileFilters() {
+  filterSidebar?.classList.remove('is-open');
+  if (drawerPanel.classList.contains('hidden')) {
+    mobileBackdrop?.classList.add('hidden');
+  }
+}
+
+function openMobileFilters() {
+  closeDrawer();
+  filterSidebar?.classList.add('is-open');
+  mobileBackdrop?.classList.remove('hidden');
+}
 
 function openDrawer(title) {
+  closeMobileFilters();
   drawerTitle.textContent = title;
   drawerPanel.classList.remove('hidden');
+  if (window.innerWidth <= 900) {
+    mobileBackdrop?.classList.remove('hidden');
+  }
 }
 
 function closeDrawer() {
   selectedRecordId = null;
   drawerPanel.classList.add('hidden');
   drawerContent.innerHTML = '';
+  if (!filterSidebar?.classList.contains('is-open')) {
+    mobileBackdrop?.classList.add('hidden');
+  }
   refreshView();
 }
 
@@ -116,6 +138,12 @@ function renderActiveFiltersBar(state) {
     });
   });
 
+  const badge = document.getElementById('mobileFilterBadge');
+  if (badge) {
+    badge.textContent = String(chips.length);
+    badge.classList.toggle('hidden', chips.length === 0);
+  }
+
   activeFiltersBar.innerHTML = '';
 
   if (chips.length === 0) {
@@ -152,7 +180,6 @@ function renderSidebarFilters(state) {
   const techBox = document.getElementById('filterTechnologies');
   techBox.innerHTML = '';
 
-  // В режиме Travel: если выбраны страны (domainIds), показываем только города этих стран
   const visibleTechs =
     i18n.isTravelMode() && filters.domainIds.length > 0
       ? state.dictionaries.technologies.filter(
@@ -301,30 +328,33 @@ async function loadSampleData(replaceMode = false) {
 
   try {
     const res = await fetch(url);
-    if (!res.ok) throw new Error('Файл не найден: ' + url);
-    const json = await res.json();
-    if (replaceMode) {
-      repo.replaceDatabase(json);
-    } else {
-      repo.mergeDatabase(json);
-    }
-  } catch (err) {
-    console.error(err);
-    alert(err.message);
-  }
+if (!res.ok) throw new Error('Файл не найден: ' + url);
+const json = await res.json();
+if (replaceMode) {
+repo.replaceDatabase(json);
+} else {
+repo.mergeDatabase(json);
 }
-
+} catch (err) {
+console.error(err);
+alert(err.message);
+}
+}
 // --- Привязка глобальных событий UI ---
 document.getElementById('btnNewRecord').addEventListener('click', () => handleOpenEditor(null));
 document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
 document.getElementById('btnExport').addEventListener('click', exportFullDatabase);
-
+document.getElementById('btnMobileFilters')?.addEventListener('click', openMobileFilters);
+document.getElementById('btnCloseFilters')?.addEventListener('click', closeMobileFilters);
+mobileBackdrop?.addEventListener('click', () => {
+closeMobileFilters();
+closeDrawer();
+});
 const fileInput = document.getElementById('fileInput');
 document.getElementById('btnImport').addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', async e => {
-  const file = e.target.files[0];
-
-  if (!file) return;
+const file = e.target.files[0];
+if (!file) return;
 try {
 const hasRecords = repo.getState().records.length > 0;
 let mode = 'replace';
