@@ -3,7 +3,7 @@ const DICTIONARY = {
     btn_import: 'Импорт JSON',
     btn_export: 'Экспорт JSON',
     btn_new: '+ Добавить запись',
-    search_placeholder: 'Поиск по записям, технологиям, заметкам...',
+    search_placeholder: 'Поиск по записям, навыкам, заметкам...',
     filters_title: 'Фильтры',
     btn_reset: 'Сбросить',
     filter_tech: 'Навыки и технологии',
@@ -11,7 +11,7 @@ const DICTIONARY = {
     filter_domains: 'Предметные области',
     filter_types: 'Тип активности',
     active_filters_lbl: 'Выбрано:',
-    no_techs: 'Нет технологий',
+    no_techs: 'Нет навыков и технологий',
     no_domains: 'Нет областей',
     empty_db: 'База Engineering Lab пока пуста',
     btn_load_sample: 'Загрузить демо-данные (RU)',
@@ -35,8 +35,8 @@ const DICTIONARY = {
     lbl_end: 'Дата окончания',
     lbl_desc: 'Описание',
     lbl_domains: 'Предметные области (через запятую)',
-    lbl_techs: 'Технологии и уровень освоения',
-    btn_add_tech: '+ Технология',
+    lbl_techs: 'Навыки, технологии и уровень освоения',
+    btn_add_tech: '+ Навык / Технология',
     lbl_links: 'Ссылки и материалы (Название | URL)',
     lbl_notes: 'Личные заметки',
     lbl_company: 'Компания',
@@ -55,13 +55,12 @@ const DICTIONARY = {
     lbl_tasks: 'Задачи',
     lbl_results: 'Результаты проекта',
     lbl_materials: 'Материалы и ссылки',
-    lbl_stack: 'Стек и уровень применения',
+    lbl_stack: 'Навыки, стек и уровень применения',
     lbl_role_short: 'Роль',
     lbl_evidence_short: 'Подтверждение',
-    no_tech_linked: 'Технологии не привязаны',
+    no_tech_linked: 'Навыки и технологии не привязаны',
     not_specified: 'Не указаны',
     present_time: 'По настоящее время',
-    // Перевод уровней освоения
     lvl_Exposed: 'Знакомство',
     lvl_Studied: 'Изучено в теории',
     lvl_Practiced: 'Практика',
@@ -72,7 +71,7 @@ const DICTIONARY = {
     btn_import: 'Import JSON',
     btn_export: 'Export JSON',
     btn_new: '+ Add Record',
-    search_placeholder: 'Search records, technologies, notes...',
+    search_placeholder: 'Search records, skills, notes...',
     filters_title: 'Filters',
     btn_reset: 'Reset',
     filter_tech: 'Skills & Technologies',
@@ -80,7 +79,7 @@ const DICTIONARY = {
     filter_domains: 'Domains',
     filter_types: 'Activity Type',
     active_filters_lbl: 'Active:',
-    no_techs: 'No technologies',
+    no_techs: 'No skills or technologies',
     no_domains: 'No domains',
     empty_db: 'Engineering Lab database is empty',
     btn_load_sample: 'Load Demo Data (EN)',
@@ -104,8 +103,8 @@ const DICTIONARY = {
     lbl_end: 'End Date',
     lbl_desc: 'Description',
     lbl_domains: 'Domains (comma-separated)',
-    lbl_techs: 'Technologies & Proficiency',
-    btn_add_tech: '+ Technology',
+    lbl_techs: 'Skills, Technologies & Proficiency',
+    btn_add_tech: '+ Skill / Tech',
     lbl_links: 'Links & Materials (Label | URL)',
     lbl_notes: 'Personal Notes',
     lbl_company: 'Company',
@@ -124,10 +123,10 @@ const DICTIONARY = {
     lbl_tasks: 'Tasks',
     lbl_results: 'Project Results',
     lbl_materials: 'Materials & Links',
-    lbl_stack: 'Tech Stack & Proficiency',
+    lbl_stack: 'Skills, Stack & Proficiency',
     lbl_role_short: 'Role',
     lbl_evidence_short: 'Evidence',
-    no_tech_linked: 'No technologies linked',
+    no_tech_linked: 'No skills or technologies linked',
     not_specified: 'Not specified',
     present_time: 'Present',
     lvl_Exposed: 'Exposed',
@@ -136,7 +135,9 @@ const DICTIONARY = {
     lvl_Applied: 'Applied',
     lvl_Professional: 'Professional',
   },
-  const TRAVEL_OVERRIDES = {
+};
+
+const TRAVEL_OVERRIDES = {
   ru: {
     search_placeholder: 'Поиск по поездкам, странам, городам, заметкам...',
     filter_tech: 'Города и локации',
@@ -162,7 +163,6 @@ const DICTIONARY = {
     lbl_takeaways: 'Советы и заметки на будущее',
     lbl_stack: 'Посещённые города и формат',
     no_tech_linked: 'Города не указаны',
-    // Перемаппинг уровней в форматы отпуска
     lvl_Exposed: 'Транзит / Остановка',
     lvl_Studied: 'Экскурсионный',
     lvl_Practiced: 'Активный / Горы',
@@ -202,17 +202,31 @@ const DICTIONARY = {
   },
 };
 
-}
 class I18nService {
   constructor() {
     this.lang = this._detectInitialLang();
     this.mode = this._detectMode();
   }
 
+  _detectInitialLang() {
+    if (typeof window === 'undefined') return 'ru';
+    const params = new URLSearchParams(window.location.search);
+    const urlLang = params.get('lang')?.toLowerCase();
+    return urlLang === 'en' || urlLang === 'ru' || urlLang === 'nvo' ? urlLang : 'ru';
+  }
+
   _detectMode() {
     if (typeof window === 'undefined') return 'career';
     const params = new URLSearchParams(window.location.search);
     return params.get('mode')?.toLowerCase() === 'travel' ? 'travel' : 'career';
+  }
+
+  getLang() {
+    return this.lang;
+  }
+
+  getUiLang() {
+    return this.lang === 'nvo' ? 'ru' : this.lang;
   }
 
   getMode() {
@@ -223,27 +237,20 @@ class I18nService {
     return this.mode === 'travel';
   }
 
-  _detectInitialLang() {
-    if (typeof window === 'undefined') return 'ru';
-    const params = new URLSearchParams(window.location.search);
-    const urlLang = params.get('lang')?.toLowerCase();
-    return urlLang === 'en' || urlLang === 'ru' || urlLang === 'nvo' ? urlLang : 'ru';
-  }
-
-  getLang() {
-    return this.lang;
-  }
-
   setLang(newLang) {
-    if (newLang !== 'ru' && newLang !== 'en') return;
+    if (newLang !== 'ru' && newLang !== 'en' && newLang !== 'nvo') return;
     this.lang = newLang;
 
-    const url = new URL(window.location.href);
-    url.searchParams.set('lang', newLang);
-    window.history.replaceState({}, '', url.toString());
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('lang', newLang);
+      window.history.replaceState({}, '', url.toString());
+    }
 
-    document.documentElement.lang = newLang;
-    this.applyStaticDOM();
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = this.getUiLang();
+      this.applyStaticDOM();
+    }
   }
 
   t(key) {
@@ -259,6 +266,7 @@ class I18nService {
   }
 
   applyStaticDOM() {
+    if (typeof document === 'undefined') return;
     document.querySelectorAll('[data-i18n]').forEach(el => {
       el.textContent = this.t(el.dataset.i18n);
     });
