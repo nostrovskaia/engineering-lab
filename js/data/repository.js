@@ -1,8 +1,10 @@
 import { createEmptyDatabase, createRecord, validateDatabase } from './schema.js';
 
-cconst isTravel = new URLSearchParams(window.location.search).get('mode')?.toLowerCase() === 'travel';
-const STORAGE_KEY = isTravel ? 'engineering_lab_travel_db_v1' : 'engineering_lab_career_db_v1';
+const isTravel =
+  typeof window !== 'undefined' &&
+  new URLSearchParams(window.location.search).get('mode')?.toLowerCase() === 'travel';
 
+const STORAGE_KEY = isTravel ? 'engineering_lab_travel_db_v1' : 'engineering_lab_career_db_v1';
 
 class Repository {
   constructor() {
