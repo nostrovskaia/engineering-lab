@@ -5,6 +5,16 @@ function truncateLabel(text, maxLen = 38) {
   return text.slice(0, maxLen).trim() + '…';
 }
 
+function isRecordOngoing(rec) {
+  const statusLower = String(rec.status || '').trim().toLowerCase();
+  return (
+    Boolean(rec.isCurrent) ||
+    statusLower === 'in progress' ||
+    statusLower === 'в процессе' ||
+    ((rec.type === 'Project' || rec.type === 'Experience') && !rec.endDate)
+  );
+}
+
 export function computeTimelineLayout(records, pixelsPerDay) {
   if (!records || records.length === 0) return null;
 
@@ -13,20 +23,9 @@ export function computeTimelineLayout(records, pixelsPerDay) {
   let minMs = todayMs;
   let maxMs = todayMs;
 
-    records.forEach(rec => {
-    const start = new Date(rec.startDate).getTime();
-    const statusLower = String(rec.status || '').trim().toLowerCase();
-    const isOngoing =
-      Boolean(rec.isCurrent) ||
-      statusLower === 'in progress' ||
-      statusLower === 'в процессе' ||
-      ((rec.type === 'Project' || rec.type === 'Experience') && !rec.endDate);
-    const end = isOngoing ? todayMs : rec.endDate ? new Date(rec.endDate).getTime() : start;
-    if (start < minMs) minMs = start;
-    if (end > maxMs) maxMs = end;
-  });
-  
-    const end = isOngoing ? todayMs : r.endDate ? new Date(r.endDate).getTime() : start;
+  records.forEach(r => {
+    const start = new Date(r.startDate).getTime();
+    const end = isRecordOngoing(r) ? todayMs : r.endDate ? new Date(r.endDate).getTime() : start;
     if (start < minMs) minMs = start;
     if (end > maxMs) maxMs = end;
   });
@@ -49,13 +48,7 @@ export function computeTimelineLayout(records, pixelsPerDay) {
 
   expRecords.forEach(rec => {
     const startMs = new Date(rec.startDate).getTime();
-        const statusLower = String(rec.status || '').trim().toLowerCase();
-    const isOngoing =
-      Boolean(rec.isCurrent) ||
-      statusLower === 'in progress' ||
-      statusLower === 'в процессе' ||
-      ((rec.type === 'Project' || rec.type === 'Experience') && !rec.endDate);
-    const endMs = isOngoing ? todayMs : rec.endDate ? new Date(rec.endDate).getTime() : startMs;
+    const endMs = isRecordOngoing(rec) ? todayMs : rec.endDate ? new Date(rec.endDate).getTime() : startMs;
     const durationDays = Math.max(1, (endMs - startMs) / msPerDay);
 
     const leftPx = ((startMs - minMs) / msPerDay) * pixelsPerDay;
@@ -74,14 +67,7 @@ export function computeTimelineLayout(records, pixelsPerDay) {
 
   subRecords.forEach((rec, idx) => {
     const startMs = new Date(rec.startDate).getTime();
-        const statusLower = String(rec.status || '').trim().toLowerCase();
-    const isOngoing =
-      Boolean(rec.isCurrent) ||
-      statusLower === 'in progress' ||
-      statusLower === 'в процессе' ||
-      ((rec.type === 'Project' || rec.type === 'Experience') && !rec.endDate);
-
-    const endMs = isOngoing ? todayMs : rec.endDate ? new Date(rec.endDate).getTime() : startMs;
+    const endMs = isRecordOngoing(rec) ? todayMs : rec.endDate ? new Date(rec.endDate).getTime() : startMs;
     const durationDays = Math.max(0, (endMs - startMs) / msPerDay);
     const isPoint = durationDays <= 3;
 
