@@ -47,7 +47,11 @@
       </div>
 
       <div class="topbar__search">
-        <input type="search" id="searchInput" class="input" data-i18n-placeholder="search_placeholder" placeholder="Поиск по записям, технологиям, заметкам..." />
+        <button type="button" id="btnMobileFilters" class="btn btn--ghost mobile-only">
+          <span data-i18n="filters_title">Фильтры</span>
+          <span id="mobileFilterBadge" class="filter-badge hidden">0</span>
+        </button>
+        <input type="search" id="searchInput" data-i18n-placeholder="search_placeholder" placeholder="Поиск по записям, технологиям, заметкам..." />
       </div>
 
             <div class="topbar__actions">
@@ -66,10 +70,15 @@
     <div class="workspace">
       <!-- Боковая панель фильтров -->
       <aside class="sidebar">
-        <div class="sidebar__header">
+          <div id="mobileBackdrop" class="mobile-backdrop hidden"></div>
+          <div class="sidebar__header">
           <h2 data-i18n="filters_title">Фильтры</h2>
-          <button id="btnResetFilters" class="btn-link" data-i18n="btn_reset">Сбросить</button>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <button id="btnResetFilters" class="btn btn--link" data-i18n="btn_reset">Сбросить</button>
+            <button type="button" id="btnCloseFilters" class="btn btn--icon mobile-only" aria-label="Close">✕</button>
+          </div>
         </div>
+
 
         <div class="filter-group">
           <div class="filter-group__title">
