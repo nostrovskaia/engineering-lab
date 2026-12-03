@@ -210,6 +210,7 @@ class I18nService {
   }
 
   _detectMode() {
+    if (typeof window === 'undefined') return 'career';
     const params = new URLSearchParams(window.location.search);
     return params.get('mode')?.toLowerCase() === 'travel' ? 'travel' : 'career';
   }
@@ -223,9 +224,10 @@ class I18nService {
   }
 
   _detectInitialLang() {
+    if (typeof window === 'undefined') return 'ru';
     const params = new URLSearchParams(window.location.search);
     const urlLang = params.get('lang')?.toLowerCase();
-    return urlLang === 'en' || urlLang === 'ru' ? urlLang : 'ru';
+    return urlLang === 'en' || urlLang === 'ru' || urlLang === 'nvo' ? urlLang : 'ru';
   }
 
   getLang() {
