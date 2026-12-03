@@ -221,9 +221,6 @@ export function renderTimeline(container, state, { zoom = 1, selectedId = null, 
 }
 
 function initDragToScroll(container) {
-  if (isDragInitialized) return;
-  isDragInitialized = true;
-
   let isDown = false;
   let startX = 0;
   let scrollLeft = 0;
@@ -236,8 +233,12 @@ function initDragToScroll(container) {
     scrollLeft = container.scrollLeft;
   });
 
-  window.addEventListener('mouseup', () => {
-    if (!isDown) return;
+  container.addEventListener('mouseleave', () => {
+    isDown = false;
+    container.style.cursor = 'grab';
+  });
+
+  container.addEventListener('mouseup', () => {
     isDown = false;
     container.style.cursor = 'grab';
   });
@@ -249,4 +250,33 @@ function initDragToScroll(container) {
     const walk = (x - startX) * 1.4;
     container.scrollLeft = scrollLeft - walk;
   });
+
+  // Поддержка свайпов на мобильных устройствах и тачпадах
+  let touchStartX = 0;
+  let touchScrollLeft = 0;
+
+  container.addEventListener(
+    'touchstart',
+    e => {
+      if (e.target.closest('.tl-item') || e.touches.length !== 1) return;
+      touchStartX = e.touches.at(0).pageX;
+      touchScrollLeft = container.scrollLeft;
+    },
+    { passive: true }
+  );
+
+  container.addEventListener(
+    'touchmove',
+    e => {
+      if (!touchStartX || e.touches.length !== 1) return;
+      const walk = (e.touches.at(0).pageX - touchStartX) * 1.2;
+      container.scrollLeft = touchScrollLeft - walk;
+    },
+    { passive: true }
+  );
+
+  container.addEventListener('touchend', () => {
+    touchStartX = 0;
+  });
 }
+
