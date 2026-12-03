@@ -13,15 +13,19 @@ export function computeTimelineLayout(records, pixelsPerDay) {
   let minMs = todayMs;
   let maxMs = todayMs;
 
-  records.forEach(r => {
-    const start = new Date(r.startDate).getTime();
+    records.forEach(rec => {
+    const start = new Date(rec.startDate).getTime();
     const statusLower = String(rec.status || '').trim().toLowerCase();
     const isOngoing =
       Boolean(rec.isCurrent) ||
       statusLower === 'in progress' ||
       statusLower === 'в процессе' ||
       ((rec.type === 'Project' || rec.type === 'Experience') && !rec.endDate);
-
+    const end = isOngoing ? todayMs : rec.endDate ? new Date(rec.endDate).getTime() : start;
+    if (start < minMs) minMs = start;
+    if (end > maxMs) maxMs = end;
+  });
+  
     const end = isOngoing ? todayMs : r.endDate ? new Date(r.endDate).getTime() : start;
     if (start < minMs) minMs = start;
     if (end > maxMs) maxMs = end;
