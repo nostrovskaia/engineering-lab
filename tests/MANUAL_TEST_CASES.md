@@ -276,3 +276,29 @@ TC-24 Sidebar Proportions & Internal Scrolling under High Data Volume
 	• All 4 filter group headers remain visible on screen simultaneously; lower groups are never pushed out of view.
 	• Skills & Technologies occupies ~1/3 of the sidebar height with a custom dark scrollbar.
 	• Each group header displays its distinct neon accent color (Cyan, Emerald, Violet, Pink) matching the active filter chips bar.
+
+	## Module 7: Mobile & Narrow Viewport Responsiveness (`< 900px`)
+
+### `TC-25` Collapsible Off-Canvas Filter Drawer & Active Filter Badge
+* **Preconditions:** Open the application in DevTools device emulation at `375×812` (mobile) and `768×1024` (narrow window).
+* **Steps:**
+  1. Inspect the initial layout on page load.
+  2. Tap the **Фильтры / Filters** button next to the search input.
+  3. Select 2 skills inside the filter drawer, then tap the dark backdrop (or the `✕` close button).
+* **Expected Result:**
+  * On initial load, the left sidebar is hidden off-canvas (`transform: translateX(-105%)`) and the Career Timeline occupies `100%` of the viewport width without horizontal header overflow.
+  * Tapping **Filters** slides the filter panel smoothly over a semi-transparent backdrop.
+  * Selecting 2 filters updates the circular counter badge on the **Filters** button to `2`.
+  * Tapping the backdrop or `✕` closes the filter drawer cleanly and reveals the filtered timeline.
+
+### `TC-26` Exclusive Full-Width Record Details Drawer & Touch Panning
+* **Preconditions:** Viewport is set to `375×812` with touch simulation enabled.
+* **Steps:**
+  1. Swipe left and right across the empty timeline canvas.
+  2. Tap on any timeline bar or point marker.
+  3. Observe the Record Details drawer, then close it via `✕`.
+* **Expected Result:**
+  * Touch swiping pans the timeline smoothly horizontally without triggering unintended item clicks.
+  * Tapping a timeline item opens the Record Details drawer at full screen width (`100vw`) and automatically closes the filter sidebar if it was open.
+  * Closing the details drawer removes the backdrop and restores full-width access to the timeline.
+

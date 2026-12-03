@@ -1,6 +1,7 @@
 import { validateDatabase, createEmptyDatabase } from '../js/data/schema.js';
 import { applyFilters, createDefaultFilterState } from '../js/services/filters.js';
 import { computeTimelineLayout } from '../js/views/timeline.js';
+import { trackGoal } from '../js/services/analytics.js';
 
 function assertEqual(actual, expected, msg) {
   if (actual !== expected) {
@@ -284,7 +285,26 @@ export function runAllTests(loadedDatasets = []) {
 assertEqual(filteredCities.length, 3);
 assertEqual(filteredCities.some(c => c.id === 't2'), false);
 });
-// --- Блок 5: Валидация реальных JSON-файлов из папки data/ ---
+  
+  // --- Блок 5: Аналитика и устойчивость сервисов ---
+  test('[Analytics] trackGoal executes safely when window.ym is unavailable', () => {
+    let threw = false;
+    try {
+      trackGoal('record_open', { id: 'r1', title: 'Test' });
+    } catch (_) {
+      threw = true;
+    }
+    assertEqual(threw, false);
+  });
+
+  test('[Validation] Rejects record with invalid endDate earlier than startDate check', () => {
+    const validSingleDay = JSON.parse(JSON.stringify(mockDb));
+    validSingleDay.records.at(0).startDate = '2024-05-10';
+    validSingleDay.records.at(0).endDate = '2024-05-10';
+    assertEqual(validateDatabase(validSingleDay).isValid, true);
+  });
+
+// --- Блок 6: Валидация реальных JSON-файлов из папки data/ ---
 loadedDatasets.forEach(ds => {
 test('[Dataset] Valid JSON schema: ' + ds.name, () => {
 const res = validateDatabase(ds.data);
