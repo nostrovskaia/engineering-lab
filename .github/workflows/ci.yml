@@ -9,7 +9,7 @@ on:
 
 jobs:
   lint-and-test:
-    name: ESLint & Core Validation Tests
+    name: HTML, CSS, JS Linters & Core Validation 
     runs-on: ubuntu-latest
 
     steps:
@@ -20,6 +20,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Run HTMLHint validation
+        run: npx --yes htmlhint "index.html" "editor.html" "tests/*.html"
+
+      - name: Run Stylelint validation
+        run: npx --yes stylelint "css/*.css"
 
       - name: Run ESLint code quality checks
         run: npx --yes eslint@10 .
