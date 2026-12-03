@@ -13,6 +13,7 @@ export default [
         alert: "readonly",
         confirm: "readonly",
         crypto: "readonly",
+        structuredClone: "readonly",
         URL: "readonly",
         URLSearchParams: "readonly",
         Blob: "readonly",
