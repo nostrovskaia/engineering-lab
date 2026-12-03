@@ -15,7 +15,13 @@ export function computeTimelineLayout(records, pixelsPerDay) {
 
   records.forEach(r => {
     const start = new Date(r.startDate).getTime();
-    const isOngoing = Boolean(r.isCurrent) || r.status === 'In Progress';
+    const statusLower = String(rec.status || '').trim().toLowerCase();
+    const isOngoing =
+      Boolean(rec.isCurrent) ||
+      statusLower === 'in progress' ||
+      statusLower === 'в процессе' ||
+      ((rec.type === 'Project' || rec.type === 'Experience') && !rec.endDate);
+
     const end = isOngoing ? todayMs : r.endDate ? new Date(r.endDate).getTime() : start;
     if (start < minMs) minMs = start;
     if (end > maxMs) maxMs = end;
@@ -39,7 +45,12 @@ export function computeTimelineLayout(records, pixelsPerDay) {
 
   expRecords.forEach(rec => {
     const startMs = new Date(rec.startDate).getTime();
-    const isOngoing = Boolean(rec.isCurrent) || rec.status === 'In Progress';
+        const statusLower = String(rec.status || '').trim().toLowerCase();
+    const isOngoing =
+      Boolean(rec.isCurrent) ||
+      statusLower === 'in progress' ||
+      statusLower === 'в процессе' ||
+      ((rec.type === 'Project' || rec.type === 'Experience') && !rec.endDate);
     const endMs = isOngoing ? todayMs : rec.endDate ? new Date(rec.endDate).getTime() : startMs;
     const durationDays = Math.max(1, (endMs - startMs) / msPerDay);
 
@@ -59,7 +70,13 @@ export function computeTimelineLayout(records, pixelsPerDay) {
 
   subRecords.forEach((rec, idx) => {
     const startMs = new Date(rec.startDate).getTime();
-    const isOngoing = Boolean(rec.isCurrent) || rec.status === 'In Progress';
+        const statusLower = String(rec.status || '').trim().toLowerCase();
+    const isOngoing =
+      Boolean(rec.isCurrent) ||
+      statusLower === 'in progress' ||
+      statusLower === 'в процессе' ||
+      ((rec.type === 'Project' || rec.type === 'Experience') && !rec.endDate);
+
     const endMs = isOngoing ? todayMs : rec.endDate ? new Date(rec.endDate).getTime() : startMs;
     const durationDays = Math.max(0, (endMs - startMs) / msPerDay);
     const isPoint = durationDays <= 3;
