@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0.0",
+  "meta": {
+    "createdAt": "2026-12-03T01:00:00.000Z",
+    "updatedAt": "2026-12-03T01:00:00.000Z"
+  },
+  "dictionaries": {
+    "domains": [
+      { "id": "country-tr", "name": "Турция" },
+      { "id": "country-it", "name": "Италия" },
+      { "id": "country-ge", "name": "Грузия" }
+    ],
+    "technologies": [
+      { "id": "city-fethiye", "name": "Фетхие", "countryId": "country-tr" },
+      { "id": "city-kas", "name": "Каш", "countryId": "country-tr" },
+      { "id": "city-istanbul", "name": "Стамбул", "countryId": "country-tr" },
+      { "id": "city-rome", "name": "Рим", "countryId": "country-it" },
+      { "id": "city-florence", "name": "Флоренция", "countryId": "country-it" },
+      { "id": "city-tbilisi", "name": "Тбилиси", "countryId": "country-ge" }
+    ]
+  },
+  "records": [
+    {
+      "id": "trip-exp-1",
+      "type": "Experience",
+      "createdAt": "2026-12-03T01:00:00.000Z",
+      "updatedAt": "2026-12-03T01:00:00.000Z",
+      "title": "Жизнь и удалённая работа у моря — Фетхие",
+      "company": "Турция, Мугла",
+      "role": "База в Фетхие + выезды по побережью",
+      "description": "Длительное проживание на стыке Эгейского и Средиземного морей, совмещение работы и хайкинга.",
+      "startDate": "2025-10-01",
+      "endDate": null,
+      "isCurrent": true,
+      "responsibilities": "Прогулки по Ликийской тропе, морские бухты Олюдениза, выезды выходного дня в Каш.",
+      "achievements": "Пройдено 5 участков Ликийской тропы, открыты лучшие видовые точки побережья.",
+      "domainIds": ["country-tr"],
+      "links": [],
+      "notes": ""
+    },
+    {
+      "id": "trip-proj-1",
+      "type": "Project",
+      "projectType": "Personal",
+      "status": "Completed",
+      "createdAt": "2026-12-03T01:00:00.000Z",
+      "updatedAt": "2026-12-03T01:00:00.000Z",
+      "title": "Большой весенний маршрут: Рим и Флоренция",
+      "description": "Десятидневное культурно-гастрономическое путешествие по центральной Италии на поездах.",
+      "startDate": "2024-04-12",
+      "endDate": "2024-04-22",
+      "goals": "Музеи Ватикана, галерея Уффици и прогулки по Тоскане.",
+      "tasks": "Рим (5 дней) -> переезд скоростным поездом -> Флоренция (5 дней).",
+      "results": "Более 140 км пешком, отличная погода без летней жары.",
+      "domainIds": ["country-it"],
+      "links": [],
+      "notes": ""
+    },
+    {
+      "id": "trip-act-1",
+      "type": "Activity",
+      "activityType": "Conference",
+      "createdAt": "2026-12-03T01:00:00.000Z",
+      "updatedAt": "2026-12-03T01:00:00.000Z",
+      "title": "Уикенд в Стамбуле: Босфор и Кадыкёй",
+      "description": "Короткая перезагрузка на 3 дня между двумя континентами.",
+      "startDate": "2025-05-09",
+      "endDate": "2025-05-11",
+      "organizer": "Turkish Airlines",
+      "format": "Offline",
+      "topics": "Паромы по Босфору, кофейни Кадыкёя, Галатская башня",
+      "takeaways": "Лучше жить на азиатской стороне и плавать в центр на пароме на закате.",
+      "domainIds": ["country-tr"],
+      "links": [],
+      "notes": ""
+    },
+    {
+      "id": "trip-proj-2",
+      "type": "Project",
+      "projectType": "Personal",
+      "status": "Completed",
+      "createdAt": "2026-12-03T01:00:00.000Z",
+      "updatedAt": "2026-12-03T01:00:00.000Z",
+      "title": "Осенний воркэйшн в Тбилиси",
+      "description": "Две недели работы из колоритных двориков Старого Тбилиси и поездки в горы.",
+      "startDate": "2024-09-14",
+      "endDate": "2024-09-28",
+      "goals": "Сменить обстановку на бархатный сезон в Грузии.",
+      "tasks": "Работа из коворкингов в Вера, выезд в Казбеги на выходные.",
+      "results": "Идеальный баланс работы и гастрономических открытий.",
+      "domainIds": ["country-ge"],
+      "links": [],
+      "notes": ""
+    }
+  ],
+  "recordTechnologies": [
+    { "id": "tl-1", "record_id": "trip-exp-1", "technology_id": "city-fethiye", "proficiency_level": "Applied", "relevance": "Primary", "evidence_type": "Personal Project", "notes": "Основная база" },
+    { "id": "tl-2", "record_id": "trip-exp-1", "technology_id": "city-kas", "proficiency_level": "Practiced", "relevance": "Secondary", "evidence_type": "Personal Project", "notes": "Выезды на Ликийскую тропу" },
+    { "id": "tl-3", "record_id": "trip-proj-1", "technology_id": "city-rome", "proficiency_level": "Studied", "relevance": "Primary", "evidence_type": "Personal Project", "notes": "Античность и музеи" },
+    { "id": "tl-4", "record_id": "trip-proj-1", "technology_id": "city-florence", "proficiency_level": "Studied", "relevance": "Primary", "evidence_type": "Personal Project", "notes": "Ренессанс и архитектура" },
+    { "id": "tl-5", "record_id": "trip-act-1", "technology_id": "city-istanbul", "proficiency_level": "Studied", "relevance": "Primary", "evidence_type": "Personal Project", "notes": "Сити-брейк на 3 дня" },
+    { "id": "tl-6", "record_id": "trip-proj-2", "technology_id": "city-tbilisi", "proficiency_level": "Applied", "relevance": "Primary", "evidence_type": "Personal Project", "notes": "Воркэйшн в бархатный сезон" }
+  ]
+}
