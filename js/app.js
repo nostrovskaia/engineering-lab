@@ -374,10 +374,16 @@ document.querySelectorAll('#langToggle button').forEach(btn => {
 });
 
 async function initApp() {
-  i18n.applyStaticDOM();
-
   // В режиме витрины сразу загружаем свежий JSON согласно ?lang=ru или ?lang=en
   // В режиме ?edit=true загружаем JSON только если localStorage ещё пуст
+  if (i18n.isTravelMode()) {
+    const brandTitle = document.querySelector('.topbar__brand h1');
+    if (brandTitle) brandTitle.textContent = 'Travel Lab';
+    document.title = 'Travel Lab — Journey Timeline';
+  }
+
+  i18n.applyStaticDOM();
+    
   if (!isEditMode || repo.getState().records.length === 0) {
     await loadSampleData(true);
   }
