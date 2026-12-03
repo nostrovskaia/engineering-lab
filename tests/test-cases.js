@@ -1,4 +1,4 @@
-import { validateDatabase, createId } from '../js/data/schema.js';
+import { validateDatabase, createEmptyDatabase } from '../js/data/schema.js';
 import { applyFilters, createDefaultFilterState } from '../js/services/filters.js';
 import { computeTimelineLayout } from '../js/views/timeline.js';
 
@@ -145,12 +145,13 @@ export function runAllTests(loadedDatasets = []) {
     assertEqual(res.isValid, true);
   });
 
-   test('[Schema] Generates unique prefixed IDs', () => {
-    const id1 = createId('rec');
-    const id2 = createId('rec');
-    assertTrue(id1.startsWith('rec-'), 'Should start with prefix');
-    assertTrue(id1 !== id2, 'IDs must be unique');
+  test('[Schema] Creates valid empty database template', () => {
+    const emptyDb = createEmptyDatabase();
+    assertEqual(emptyDb.schemaVersion, '1.0.0');
+    assertEqual(Array.isArray(emptyDb.records), true);
+    assertEqual(validateDatabase(emptyDb).isValid, true);
   });
+
 
   test('[Schema] Rejects unsupported schemaVersion', () => {
     const bad = JSON.parse(JSON.stringify(mockDb));
