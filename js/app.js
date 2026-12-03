@@ -1,3 +1,4 @@
+import { trackGoal } from './services/analytics.js';
 import { repo } from './data/repository.js';
 import { ACTIVITY_SUBTYPES, PROFICIENCY_LEVELS } from './data/schema.js';
 import { exportFullDatabase, importDatabaseFromFile } from './services/import-export.js';
@@ -28,6 +29,24 @@ function trackGoal(goalName, params = {}) {
   if (typeof window.ym === 'function') {
     window.ym(114756391, 'reachGoal', goalName, params);
   }
+}
+
+function handleShowDetails(recordId) {
+  selectedRecordId = recordId;
+  refreshView();
+  const state = repo.getState();
+  const rec = state.records.find(r => r.id === recordId);
+  if (rec) {
+    trackGoal('record_open', { id: rec.id, type: rec.type, title: rec.title });
+  }
+  openDrawer(i18n.t('details_title'));
+  openRecordDetails(drawerContent, state, recordId, {
+    onEdit: recItem => handleOpenEditor(recItem),
+    onDelete: id => {
+      repo.deleteRecord(id);
+      closeDrawer();
+    },
+  });
 }
 
 function openDrawer(title) {
