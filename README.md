@@ -29,9 +29,25 @@ Built with **zero external dependencies** using pure HTML5, CSS3, and modular Va
   * Append `?edit=true` to the URL to unlock JSON import/export, record creation, inline editing, and deletion.
 * **Standalone Data Editor (`editor.html`)**:
   * Dedicated offline form generator with live JSON schema preview (`v1.0.0`) for creating and editing individual records.
+* **Multi-Domain Profiles (`Career` & `Travel`)**:
+  * Supports an alternate **Travel Lab** mode via `?mode=travel` with adapted domain terminology (*Countries*, *Cities & Locations*, *Trip Style*), cascading `Country → City` filtering, and isolated `localStorage` namespaces.
+* **Responsive Mobile & Touch Layout**:
+  * Collapsible off-canvas filter drawer with live active-filter badge, exclusive full-width details drawer on viewports `< 900px`, and touch-swipe timeline panning.
+* **Automated Quality Gates & Analytics**:
+  * GitHub Actions CI pipeline running HTMLHint, Stylelint, ESLint v10, and zero-dependency core unit tests on every push.
+  * Privacy-aware Yandex Metrika SPA goal tracking (`record_open`, `filter_used`, `lang_switch`, `timeline_zoom`) disabled in local and `?edit=true` sessions.
 
 ---
+## 🔗 URL Query Parameters
 
+| Parameter | Example | Effect |
+| :--- | :--- | :--- |
+| `?lang=en` / `?lang=ru` | `/?lang=en` | Switches UI language and auto-loads the corresponding dataset |
+| `?lang=nvo` | `/?lang=nvo` | Hidden dataset mode loading `data/nvo.json` with Russian UI |
+| `?mode=travel` | `/?mode=travel` | Activates **Travel Lab** mode with cascading `Country → City` filters |
+| `?edit=true` | `/?edit=true` | Unlocks JSON Import/Export, record creation, inline editing, and deletion |
+
+---
 ## 🏗 Architecture
 
 > **Why Vanilla JS for MVP 1.0?** Starting without frameworks allowed rapid validation of the data schema and timeline engine with zero build overhead. Because the `Data Core` and JSON format are strictly decoupled from the DOM, Phase 2 & 3 will seamlessly migrate the UI layer to **React + TypeScript** without altering existing career datasets.
