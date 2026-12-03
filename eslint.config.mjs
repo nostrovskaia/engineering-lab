@@ -4,7 +4,7 @@ export default [
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "module",
-      globals: {
+           globals: {
         window: "readonly",
         document: "readonly",
         localStorage: "readonly",
@@ -14,12 +14,16 @@ export default [
         confirm: "readonly",
         crypto: "readonly",
         structuredClone: "readonly",
+        setTimeout: "readonly",
+        clearTimeout: "readonly",
+        ym: "readonly",
         URL: "readonly",
         URLSearchParams: "readonly",
         Blob: "readonly",
         FileReader: "readonly",
         process: "readonly"
       }
+
     },
     rules: {
       "no-unused-vars": ["warn", { argsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" }],
