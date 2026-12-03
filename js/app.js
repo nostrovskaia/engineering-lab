@@ -1,9 +1,9 @@
-import { trackGoal } from './services/analytics.js';
 import { repo } from './data/repository.js';
 import { ACTIVITY_SUBTYPES, PROFICIENCY_LEVELS } from './data/schema.js';
 import { exportFullDatabase, importDatabaseFromFile } from './services/import-export.js';
 import { createDefaultFilterState, applyFilters } from './services/filters.js';
 import { i18n } from './services/i18n.js';
+import { trackGoal } from './services/analytics.js';
 import { renderTimeline } from './views/timeline.js';
 import { openRecordEditor } from './views/record-editor.js';
 import { openRecordDetails } from './views/record-details.js';
@@ -18,36 +18,13 @@ if (isEditMode) {
 let filters = createDefaultFilterState();
 let zoom = 1;
 let selectedRecordId = null;
+let searchTimer = null;
 
 const timelineCanvas = document.getElementById('timelineCanvas');
 const drawerPanel = document.getElementById('drawerPanel');
 const drawerTitle = document.getElementById('drawerTitle');
 const drawerContent = document.getElementById('drawerContent');
 const activeFiltersBar = document.getElementById('activeFiltersBar');
-
-function trackGoal(goalName, params = {}) {
-  if (typeof window.ym === 'function') {
-    window.ym(114756391, 'reachGoal', goalName, params);
-  }
-}
-
-function handleShowDetails(recordId) {
-  selectedRecordId = recordId;
-  refreshView();
-  const state = repo.getState();
-  const rec = state.records.find(r => r.id === recordId);
-  if (rec) {
-    trackGoal('record_open', { id: rec.id, type: rec.type, title: rec.title });
-  }
-  openDrawer(i18n.t('details_title'));
-  openRecordDetails(drawerContent, state, recordId, {
-    onEdit: recItem => handleOpenEditor(recItem),
-    onDelete: id => {
-      repo.deleteRecord(id);
-      closeDrawer();
-    },
-  });
-}
 
 function openDrawer(title) {
   drawerTitle.textContent = title;
@@ -173,14 +150,16 @@ function renderActiveFiltersBar(state) {
 
 function renderSidebarFilters(state) {
   const techBox = document.getElementById('filterTechnologies');
-    // В режиме Travel: если выбраны страны, показываем только города этих стран
+  techBox.innerHTML = '';
+
+  // В режиме Travel: если выбраны страны (domainIds), показываем только города этих стран
   const visibleTechs =
     i18n.isTravelMode() && filters.domainIds.length > 0
       ? state.dictionaries.technologies.filter(
           t => !t.countryId || filters.domainIds.includes(t.countryId)
         )
       : state.dictionaries.technologies;
-  techBox.innerHTML = '';
+
   if (visibleTechs.length === 0) {
     const empty = document.createElement('span');
     empty.className = 'text-muted';
@@ -190,6 +169,9 @@ function renderSidebarFilters(state) {
     visibleTechs.forEach(t => {
       const item = createCheckboxItem(t.id, t.name, filters.techIds.includes(t.id), () => {
         filters.techIds = Array.from(techBox.querySelectorAll('input:checked')).map(i => i.value);
+        if (filters.techIds.includes(t.id)) {
+          trackGoal('filter_used', { filterType: 'skill', value: t.name });
+        }
         refreshView();
       });
       techBox.appendChild(item);
@@ -201,6 +183,9 @@ function renderSidebarFilters(state) {
   PROFICIENCY_LEVELS.forEach(lvl => {
     const item = createCheckboxItem(lvl, i18n.tLevel(lvl), filters.levels.includes(lvl), () => {
       filters.levels = Array.from(levelBox.querySelectorAll('input:checked')).map(i => i.value);
+      if (filters.levels.includes(lvl)) {
+        trackGoal('filter_used', { filterType: 'level', value: lvl });
+      }
       refreshView();
     });
     levelBox.appendChild(item);
@@ -217,6 +202,9 @@ function renderSidebarFilters(state) {
     state.dictionaries.domains.forEach(d => {
       const item = createCheckboxItem(d.id, d.name, filters.domainIds.includes(d.id), () => {
         filters.domainIds = Array.from(domBox.querySelectorAll('input:checked')).map(i => i.value);
+        if (filters.domainIds.includes(d.id)) {
+          trackGoal('filter_used', { filterType: 'domain', value: d.name });
+        }
         refreshView();
       });
       domBox.appendChild(item);
@@ -229,6 +217,9 @@ function renderSidebarFilters(state) {
   allTypes.forEach(t => {
     const item = createCheckboxItem(t, t, filters.types.includes(t), () => {
       filters.types = Array.from(typeBox.querySelectorAll('input:checked')).map(i => i.value);
+      if (filters.types.includes(t)) {
+        trackGoal('filter_used', { filterType: 'type', value: t });
+      }
       refreshView();
     });
     typeBox.appendChild(item);
@@ -275,9 +266,13 @@ function handleShowDetails(recordId) {
   selectedRecordId = recordId;
   refreshView();
   const state = repo.getState();
+  const rec = state.records.find(r => r.id === recordId);
+  if (rec) {
+    trackGoal('record_open', { id: rec.id, type: rec.type, title: rec.title });
+  }
   openDrawer(i18n.t('details_title'));
   openRecordDetails(drawerContent, state, recordId, {
-    onEdit: rec => handleOpenEditor(rec),
+    onEdit: recItem => handleOpenEditor(recItem),
     onDelete: id => {
       repo.deleteRecord(id);
       closeDrawer();
@@ -328,93 +323,91 @@ const fileInput = document.getElementById('fileInput');
 document.getElementById('btnImport').addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', async e => {
   const file = e.target.files[0];
+
   if (!file) return;
-  try {
-    const hasRecords = repo.getState().records.length > 0;
-    let mode = 'replace';
-    if (hasRecords) {
-      const shouldMerge = confirm(i18n.t('import_mode_prompt'));
-      mode = shouldMerge ? 'merge' : 'replace';
-    }
-    await importDatabaseFromFile(file, mode);
-    filters = createDefaultFilterState();
-    document.getElementById('searchInput').value = '';
-    selectedRecordId = null;
-    closeDrawer();
-    refreshView();
-  } catch (err) {
-    alert(err.message);
-  }
-  fileInput.value = '';
-});
-
-document.getElementById('searchInput').addEventListener('input', e => {
-  filters.query = e.target.value;
-  refreshView();
-});
-
-document.getElementById('btnResetFilters').addEventListener('click', () => {
-  filters = createDefaultFilterState();
-  document.getElementById('searchInput').value = '';
-  refreshView();
-});
-
-document.querySelectorAll('#techLogicToggle button').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#techLogicToggle button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    filters.techMode = btn.dataset.mode;
-    refreshView();
-  });
-});
-
-document.getElementById('btnZoomIn').addEventListener('click', () => {
-  zoom = Math.min(4, +(zoom + 0.25).toFixed(2));
-  document.getElementById('zoomLabel').textContent = Math.round(zoom * 100) + '%';
-  refreshView();
-});
-
-document.getElementById('btnZoomOut').addEventListener('click', () => {
-  zoom = Math.max(0.25, +(zoom - 0.25).toFixed(2));
-  document.getElementById('zoomLabel').textContent = Math.round(zoom * 100) + '%';
-  refreshView();
-});
-
-document.querySelectorAll('#langToggle button').forEach(btn => {
-  btn.addEventListener('click', async () => {
-    const targetLang = btn.dataset.lang;
-    if (targetLang === i18n.getLang()) return;
-    i18n.setLang(targetLang);
-
-    if (!isEditMode || repo.getState().records.length === 0) {
-      await loadSampleData(true);
-    }
-
-    filters = createDefaultFilterState();
-    document.getElementById('searchInput').value = '';
-    selectedRecordId = null;
-    closeDrawer();
-    refreshView();
-  });
-});
-
-async function initApp() {
-  // В режиме витрины сразу загружаем свежий JSON согласно ?lang=ru или ?lang=en
-  // В режиме ?edit=true загружаем JSON только если localStorage ещё пуст
-  if (i18n.isTravelMode()) {
-    const brandTitle = document.querySelector('.topbar__brand h1');
-    if (brandTitle) brandTitle.textContent = 'Travel Lab';
-    document.title = 'Travel Lab — Journey Timeline';
-  }
-
-  i18n.applyStaticDOM();
-    
-  if (!isEditMode || repo.getState().records.length === 0) {
-    await loadSampleData(true);
-  }
-
-  repo.subscribe(() => refreshView());
-  refreshView();
+try {
+const hasRecords = repo.getState().records.length > 0;
+let mode = 'replace';
+if (hasRecords) {
+const shouldMerge = confirm(i18n.t('import_mode_prompt'));
+mode = shouldMerge ? 'merge' : 'replace';
 }
-
+await importDatabaseFromFile(file, mode);
+filters = createDefaultFilterState();
+document.getElementById('searchInput').value = '';
+selectedRecordId = null;
+closeDrawer();
+refreshView();
+} catch (err) {
+alert(err.message);
+}
+fileInput.value = '';
+});
+document.getElementById('searchInput').addEventListener('input', e => {
+filters.query = e.target.value;
+refreshView();
+clearTimeout(searchTimer);
+if (filters.query.trim().length >= 2) {
+searchTimer = setTimeout(() => {
+trackGoal('filter_used', { filterType: 'search', query: filters.query.trim() });
+}, 800);
+}
+});
+document.getElementById('btnResetFilters').addEventListener('click', () => {
+filters = createDefaultFilterState();
+document.getElementById('searchInput').value = '';
+document.querySelectorAll('#techLogicToggle button').forEach(b => {
+b.classList.toggle('active', b.dataset.mode === 'ANY');
+});
+refreshView();
+});
+document.querySelectorAll('#techLogicToggle button').forEach(btn => {
+btn.addEventListener('click', () => {
+document.querySelectorAll('#techLogicToggle button').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+filters.techMode = btn.dataset.mode;
+refreshView();
+});
+});
+document.getElementById('btnZoomIn').addEventListener('click', () => {
+zoom = Math.min(4, +(zoom + 0.25).toFixed(2));
+document.getElementById('zoomLabel').textContent = Math.round(zoom * 100) + '%';
+trackGoal('timeline_zoom', { direction: 'in', zoom });
+refreshView();
+});
+document.getElementById('btnZoomOut').addEventListener('click', () => {
+zoom = Math.max(0.25, +(zoom - 0.25).toFixed(2));
+document.getElementById('zoomLabel').textContent = Math.round(zoom * 100) + '%';
+trackGoal('timeline_zoom', { direction: 'out', zoom });
+refreshView();
+});
+document.querySelectorAll('#langToggle button').forEach(btn => {
+btn.addEventListener('click', async () => {
+const targetLang = btn.dataset.lang;
+if (targetLang === i18n.getLang()) return;
+i18n.setLang(targetLang);
+trackGoal('lang_switch', { lang: targetLang });
+if (!isEditMode || repo.getState().records.length === 0) {
+await loadSampleData(true);
+}
+filters = createDefaultFilterState();
+document.getElementById('searchInput').value = '';
+selectedRecordId = null;
+closeDrawer();
+refreshView();
+});
+});
+async function initApp() {
+if (i18n.isTravelMode()) {
+const brandTitle = document.querySelector('.topbar__brand h1');
+if (brandTitle) brandTitle.textContent = 'Travel Lab';
+document.title = 'Travel Lab — Journey Timeline';
+}
+i18n.applyStaticDOM();
+if (!isEditMode || repo.getState().records.length === 0) {
+await loadSampleData(true);
+}
+repo.subscribe(() => refreshView());
+refreshView();
+}
 initApp();
