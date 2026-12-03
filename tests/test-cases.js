@@ -1,4 +1,4 @@
-import { validateDatabase, generateId } from '../js/data/schema.js';
+import { validateDatabase, createId } from '../js/data/schema.js';
 import { applyFilters, createDefaultFilterState } from '../js/services/filters.js';
 import { computeTimelineLayout } from '../js/views/timeline.js';
 
@@ -145,9 +145,9 @@ export function runAllTests(loadedDatasets = []) {
     assertEqual(res.isValid, true);
   });
 
-  test('[Schema] Generates unique prefixed IDs', () => {
-    const id1 = generateId('rec');
-    const id2 = generateId('rec');
+   test('[Schema] Generates unique prefixed IDs', () => {
+    const id1 = createId('rec');
+    const id2 = createId('rec');
     assertTrue(id1.startsWith('rec-'), 'Should start with prefix');
     assertTrue(id1 !== id2, 'IDs must be unique');
   });
