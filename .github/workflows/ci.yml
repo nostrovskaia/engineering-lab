@@ -22,7 +22,7 @@ jobs:
           node-version: '20'
 
       - name: Run ESLint code quality checks
-        run: npx --yes eslint@9 .
+        run: npx --yes eslint@10 .
 
       - name: Run unit tests and validate datasets
         run: node tests/ci-runner.mjs
