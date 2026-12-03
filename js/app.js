@@ -24,6 +24,12 @@ const drawerTitle = document.getElementById('drawerTitle');
 const drawerContent = document.getElementById('drawerContent');
 const activeFiltersBar = document.getElementById('activeFiltersBar');
 
+function trackGoal(goalName, params = {}) {
+  if (typeof window.ym === 'function') {
+    window.ym(114756391, 'reachGoal', goalName, params);
+  }
+}
+
 function openDrawer(title) {
   drawerTitle.textContent = title;
   drawerPanel.classList.remove('hidden');
