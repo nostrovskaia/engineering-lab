@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0.0",
+  "meta": {
+    "createdAt": "2026-12-03T01:27:00.000Z",
+    "updatedAt": "2026-12-03T01:27:00.000Z"
+  },
+  "dictionaries": {
+    "domains": [
+      { "id": "country-tr", "name": "Türkiye" },
+      { "id": "country-it", "name": "Italy" },
+      { "id": "country-ge", "name": "Georgia" }
+    ],
+    "technologies": [
+      { "id": "city-fethiye", "name": "Fethiye", "countryId": "country-tr" },
+      { "id": "city-kas", "name": "Kaş", "countryId": "country-tr" },
+      { "id": "city-istanbul", "name": "Istanbul", "countryId": "country-tr" },
+      { "id": "city-rome", "name": "Rome", "countryId": "country-it" },
+      { "id": "city-florence", "name": "Florence", "countryId": "country-it" },
+      { "id": "city-tbilisi", "name": "Tbilisi", "countryId": "country-ge" }
+    ]
+  },
+  "records": [
+    {
+      "id": "trip-en-exp-1",
+      "type": "Experience",
+      "createdAt": "2026-12-03T01:27:00.000Z",
+      "updatedAt": "2026-12-03T01:27:00.000Z",
+      "title": "Coastal Living & Remote Work — Fethiye",
+      "company": "Türkiye, Muğla",
+      "role": "Base in Fethiye + Mediterranean coast trips",
+      "description": "Extended stay where the Aegean meets the Mediterranean, balancing remote engineering work and coastal hiking.",
+      "startDate": "2025-10-01",
+      "endDate": null,
+      "isCurrent": true,
+      "responsibilities": "Lycian Way trail sections, Ölüdeniz lagoons, weekend trips to Kaş.",
+      "achievements": "Hiked 5 sections of the Lycian Way and explored hidden coastal coves.",
+      "domainIds": ["country-tr"],
+      "links": [],
+      "notes": ""
+    },
+    {
+      "id": "trip-en-proj-1",
+      "type": "Project",
+      "projectType": "Personal",
+      "status": "Completed",
+      "createdAt": "2026-12-03T01:27:00.000Z",
+      "updatedAt": "2026-12-03T01:27:00.000Z",
+      "title": "Spring Rail Itinerary: Rome & Florence",
+      "description": "10-day cultural and culinary journey across central Italy by high-speed train.",
+      "startDate": "2024-04-12",
+      "endDate": "2024-04-22",
+      "goals": "Vatican Museums, Uffizi Gallery, and Tuscan architecture walks.",
+      "tasks": "Rome (5 days) -> Frecciarossa train -> Florence (5 days).",
+      "results": "Over 140 km walked in ideal spring weather.",
+      "domainIds": ["country-it"],
+      "links": [],
+      "notes": ""
+    },
+    {
+      "id": "trip-en-act-1",
+      "type": "Activity",
+      "activityType": "Conference",
+      "createdAt": "2026-12-03T01:27:00.000Z",
+      "updatedAt": "2026-12-03T01:27:00.000Z",
+      "title": "Istanbul Weekend: Bosphorus & Kadıköy",
+      "description": "3-day city break straddling two continents.",
+      "startDate": "2025-05-09",
+      "endDate": "2025-05-11",
+      "organizer": "Turkish Airlines",
+      "format": "Offline",
+      "topics": "Bosphorus sunset ferries, Kadıköy specialty coffee, Galata",
+      "takeaways": "Staying on the Asian side and commuting by ferry offers the best city views.",
+      "domainIds": ["country-tr"],
+      "links": [],
+      "notes": ""
+    },
+    {
+      "id": "trip-en-proj-2",
+      "type": "Project",
+      "projectType": "Personal",
+      "status": "Completed",
+      "createdAt": "2026-12-03T01:27:00.000Z",
+      "updatedAt": "2026-12-03T01:27:00.000Z",
+      "title": "Autumn Workation in Tbilisi",
+      "description": "Two weeks working from Old Tbilisi courtyards with weekend mountain escapes.",
+      "startDate": "2024-09-14",
+      "endDate": "2024-09-28",
+      "goals": "Experience velvet season in Georgia while staying productive.",
+      "tasks": "Coworking in Vera district, weekend trip to Kazbegi.",
+      "results": "Great balance of deep work and Georgian cuisine.",
+      "domainIds": ["country-ge"],
+      "links": [],
+      "notes": ""
+    }
+  ],
+  "recordTechnologies": [
+    { "id": "tl-en-1", "record_id": "trip-en-exp-1", "technology_id": "city-fethiye", "proficiency_level": "Applied", "relevance": "Primary", "evidence_type": "Personal Project", "notes": "Main coastal base" },
+    { "id": "tl-en-2", "record_id": "trip-en-exp-1", "technology_id": "city-kas", "proficiency_level": "Practiced", "relevance": "Secondary", "evidence_type": "Personal Project", "notes": "Lycian Way hikes" },
+    { "id": "tl-en-3", "record_id": "trip-en-proj-1", "technology_id": "city-rome", "proficiency_level": "Studied", "relevance": "Primary", "evidence_type": "Personal Project", "notes": "Ancient landmarks" },
+    { "id": "tl-en-4", "record_id": "trip-en-proj-1", "technology_id": "city-florence", "proficiency_level": "Studied", "relevance": "Primary", "evidence_type": "Personal Project", "notes": "Renaissance art" },
+    { "id": "tl-en-5", "record_id": "trip-en-act-1", "technology_id": "city-istanbul", "proficiency_level": "Studied", "relevance": "Primary", "evidence_type": "Personal Project", "notes": "3-day city break" },
+    { "id": "tl-en-6", "record_id": "trip-en-proj-2", "technology_id": "city-tbilisi", "proficiency_level": "Applied", "relevance": "Primary", "evidence_type": "Personal Project", "notes": "Autumn workation" }
+  ]
+}

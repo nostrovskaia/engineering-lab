@@ -148,14 +148,21 @@ function renderActiveFiltersBar(state) {
 
 function renderSidebarFilters(state) {
   const techBox = document.getElementById('filterTechnologies');
+    // В режиме Travel: если выбраны страны, показываем только города этих стран
+  const visibleTechs =
+    i18n.isTravelMode() && filters.domainIds.length > 0
+      ? state.dictionaries.technologies.filter(
+          t => !t.countryId || filters.domainIds.includes(t.countryId)
+        )
+      : state.dictionaries.technologies;
   techBox.innerHTML = '';
-  if (state.dictionaries.technologies.length === 0) {
+  if (visibleTechs.length === 0) {
     const empty = document.createElement('span');
     empty.className = 'text-muted';
     empty.textContent = i18n.t('no_techs');
     techBox.appendChild(empty);
   } else {
-    state.dictionaries.technologies.forEach(t => {
+    visibleTechs.forEach(t => {
       const item = createCheckboxItem(t.id, t.name, filters.techIds.includes(t.id), () => {
         filters.techIds = Array.from(techBox.querySelectorAll('input:checked')).map(i => i.value);
         refreshView();
@@ -264,7 +271,14 @@ function handleOpenEditor(record = null) {
 
 async function loadSampleData(replaceMode = false) {
   const lang = i18n.getLang();
-  const url = './data/sample-data-' + lang + '.json';
+  let url = './data/sample-data-' + lang + '.json';
+
+  if (i18n.isTravelMode()) {
+    url = './data/travel-' + (lang === 'en' ? 'en' : 'ru') + '.json';
+  } else if (lang === 'nvo') {
+    url = './data/nvo.json';
+  }
+
   try {
     const res = await fetch(url);
     if (!res.ok) throw new Error('Файл не найден: ' + url);
@@ -360,10 +374,16 @@ document.querySelectorAll('#langToggle button').forEach(btn => {
 });
 
 async function initApp() {
-  i18n.applyStaticDOM();
-
   // В режиме витрины сразу загружаем свежий JSON согласно ?lang=ru или ?lang=en
   // В режиме ?edit=true загружаем JSON только если localStorage ещё пуст
+  if (i18n.isTravelMode()) {
+    const brandTitle = document.querySelector('.topbar__brand h1');
+    if (brandTitle) brandTitle.textContent = 'Travel Lab';
+    document.title = 'Travel Lab — Journey Timeline';
+  }
+
+  i18n.applyStaticDOM();
+    
   if (!isEditMode || repo.getState().records.length === 0) {
     await loadSampleData(true);
   }
