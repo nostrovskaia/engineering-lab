@@ -152,10 +152,9 @@ export function runAllTests(loadedDatasets = []) {
     assertEqual(validateDatabase(emptyDb).isValid, true);
   });
 
-
-  test('[Schema] Rejects unsupported schemaVersion', () => {
+    test('[Schema] Rejects database missing schemaVersion', () => {
     const bad = JSON.parse(JSON.stringify(mockDb));
-    bad.schemaVersion = '2.0.0';
+    delete bad.schemaVersion;
     assertEqual(validateDatabase(bad).isValid, false);
   });
 
