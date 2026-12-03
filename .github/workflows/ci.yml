@@ -1,23 +1,28 @@
-name: Core & Data Validation Tests
+name: Engineering Lab CI
 
 on:
   push:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
-  run-tests:
+  lint-and-test:
+    name: ESLint & Core Validation Tests
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Run Core & JSON Schema Tests
+      - name: Run ESLint code quality checks
+        run: npx --yes eslint@10 .
+
+      - name: Run unit tests and validate datasets
         run: node tests/ci-runner.mjs
