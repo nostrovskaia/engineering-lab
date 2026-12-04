@@ -95,8 +95,9 @@ function renderActiveFiltersBar(state) {
   filters.techIds.forEach(id => {
     const tech = state.dictionaries.technologies.find(t => t.id === id);
     if (tech) {
+      const modeLabel = filters.techMode === 'ALL' ? i18n.t('logic_all') : i18n.t('logic_any');
       chips.push({
-        label: tech.name + (filters.techIds.length > 1 ? ' (' + filters.techMode + ')' : ''),
+        label: tech.name + (filters.techIds.length > 1 ? ' (' + modeLabel + ')' : ''),
         cls: 'chip--tech',
         onRemove: () => {
           filters.techIds = filters.techIds.filter(x => x !== id);
@@ -128,9 +129,9 @@ function renderActiveFiltersBar(state) {
     }
   });
 
-  filters.types.forEach(t => {
+   filters.types.forEach(t => {
     chips.push({
-      label: t,
+      label: i18n.tEnum(t),
       cls: 'chip--type',
       onRemove: () => {
         filters.types = filters.types.filter(x => x !== t);
@@ -241,8 +242,8 @@ function renderSidebarFilters(state) {
   const allTypes = ['Experience', 'Project', ...ACTIVITY_SUBTYPES];
   const typeBox = document.getElementById('filterTypes');
   typeBox.innerHTML = '';
-  allTypes.forEach(t => {
-    const item = createCheckboxItem(t, t, filters.types.includes(t), () => {
+    allTypes.forEach(t => {
+    const item = createCheckboxItem(t, i18n.tEnum(t), filters.types.includes(t), () => {
       filters.types = Array.from(typeBox.querySelectorAll('input:checked')).map(i => i.value);
       if (filters.types.includes(t)) {
         trackGoal('filter_used', { filterType: 'type', value: t });
