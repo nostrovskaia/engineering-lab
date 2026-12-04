@@ -254,6 +254,10 @@ function renderSidebarFilters(state) {
 }
 
 function refreshView() {
+  document.querySelectorAll('#techLogicToggle button').forEach(b => {
+    const mode = (b.dataset.mode || b.textContent).trim().toUpperCase();
+    b.classList.toggle('active', mode === String(filters.techMode).toUpperCase());
+  });
   const state = repo.getState();
   renderSidebarFilters(state);
   renderActiveFiltersBar(state);
