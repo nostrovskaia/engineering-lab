@@ -79,8 +79,8 @@
           <div class="filter-group__title">
             <span data-i18n="filter_tech">Навыки и технологии</span>
             <div class="toggle-pill" id="techLogicToggle">
-              <button type="button" data-mode="ANY" class="active">Any</button>
-              <button type="button" data-mode="ALL">All</button>
+              <button type="button" data-mode="ANY" class="active" data-i18n="logic_any">Любой</button>
+              <button type="button" data-mode="ALL" data-i18n="logic_all">Все</button>
             </div>
           </div>
           <div id="filterTechnologies" class="filter-list"></div>
@@ -108,15 +108,15 @@
       <!-- Центральная область: Career Timeline -->
       <main class="workspace">
         <div class="timeline-toolbar">
-          <div class="timeline-legend">
-            <span class="legend-item"><i class="dot dot--exp"></i> <span data-i18n="sec_exp">Career Experience</span></span>
-            <span class="legend-item"><i class="dot dot--proj"></i> Project</span>
-            <span class="legend-item"><i class="dot dot--act"></i> Activity</span>
+           <div class="timeline-legend">
+            <span class="legend-item"><i class="dot dot--exp"></i> <span data-i18n="sec_exp">Опыт работы</span></span>
+            <span class="legend-item"><i class="dot dot--proj"></i> <span data-i18n="legend_proj">Проект</span></span>
+            <span class="legend-item"><i class="dot dot--act"></i> <span data-i18n="legend_act">Активность</span></span>
           </div>
           <div class="timeline-zoom">
-            <button type="button" id="btnZoomOut" class="btn btn--icon" title="Уменьшить масштаб">−</button>
+            <button type="button" id="btnZoomOut" class="btn btn--icon" data-i18n-title="zoom_out_title" title="Уменьшить масштаб">−</button>
             <span id="zoomLabel">100%</span>
-            <button type="button" id="btnZoomIn" class="btn btn--icon" title="Увеличить масштаб">+</button>
+            <button type="button" id="btnZoomIn" class="btn btn--icon" data-i18n-title="zoom_in_title" title="Увеличить масштаб">+</button>
           </div>
         </div>
 
