@@ -174,17 +174,18 @@ TC-15 Cross-Group AND vs. Intra-Group OR Logic
 	• Selecting two domains shows records belonging to Quality Assurance OR Software Architecture.
 	• Adding Course restricts results to records that match (Quality Assurance OR Software Architecture) AND have type Course.
 
-TC-16 Active Filter Chips & Reset Functionality
-
-• Preconditions: Search query, 2 skills, 1 proficiency level, and 1 domain are active; All toggle is selected.
-• Steps:
-	1. Verify the active filter chips bar above the timeline.
-	2. Click the ✕ button on one skill chip.
-	3. Click the Сбросить / Reset button in the sidebar header.
-• Expected Result:
-	• Each active filter appears as a color-matched chip (Cyan for skills, Emerald for levels, Violet for domains, Pink for types).
-	• Clicking ✕ on a chip removes that specific filter, unchecks its sidebar checkbox, and updates the timeline.
-	• Clicking Reset clears the search input, unchecks all boxes, hides the chips bar, resets All back to Any, and restores all records.
+### `TC-16` Active Filter Chips, Toggle State Sync & Reset Functionality
+* **Preconditions:** Search query, 2 skills, 1 proficiency level, and 1 domain are active; the **All** toggle button is selected and highlighted.
+* **Steps:**
+  1. Verify the active filter chips bar above the timeline.
+  2. Click the `✕` button on one skill chip.
+  3. Click the **Сбросить / Reset** button in the sidebar header.
+  4. Inspect the **Any | All** pill toggle in the **Skills & Technologies** header.
+* **Expected Result:**
+  * Each active filter appears as a color-matched chip (Cyan for skills, Emerald for levels, Violet for domains, Pink for types).
+  * Clicking `✕` on a chip removes that specific filter, unchecks its sidebar checkbox, and updates the timeline.
+  * Clicking **Reset** clears the search input, unchecks all boxes, hides the chips bar, and restores all records.
+  * The `.active` highlight class is removed from **All** and restored to **Any**, visually matching the reset filter state.
 
 Module 4: In-App CRUD & Form Validation (?edit=true)
 
