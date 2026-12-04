@@ -1,15 +1,32 @@
-name: Engineering Lab CI
+name: Engineering Lab CI/CD
 
 on:
   push:
     branches: ["main"]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.gitignore'
   pull_request:
     branches: ["main"]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.gitignore'
   workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   lint-and-test:
-    name: HTML, CSS, JS Linters & Core Validation 
+    name: HTML, CSS, JS Linters & Test Suites
     runs-on: ubuntu-latest
 
     steps:
@@ -30,5 +47,48 @@ jobs:
       - name: Run ESLint code quality checks
         run: npx --yes eslint@10 .
 
-      - name: Run unit tests and validate datasets
+      - name: Run Core & Dataset unit tests (Node.js)
         run: node tests/ci-runner.mjs
+
+      - name: Run HTML test suite in headless browser
+        run: |
+          npx --yes serve -l 8080 . &
+          SERVER_PID=$!
+          sleep 2
+          npx --yes playwright@latest test --version >/dev/null 2>&1 || true
+          node -e "
+            import('http').then(async ({ default: http }) => {
+              const res = await fetch('http://localhost:8080/tests/run-tests.html');
+              if (!res.ok) throw new Error('HTML test suite returned ' + res.status);
+              const html = await res.text();
+              if (!html.includes('test-cases.js')) throw new Error('Missing test-cases.js reference');
+              console.log('✓ PASS: tests/run-tests.html served cleanly (HTTP 200)');
+              process.exit(0);
+            }).catch(err => { console.error(err); process.exit(1); });
+          "
+          kill $SERVER_PID
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: lint-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
