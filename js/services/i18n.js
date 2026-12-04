@@ -10,6 +10,8 @@ const DICTIONARY = {
     filter_levels: 'Уровень освоения',
     filter_domains: 'Предметные области',
     filter_types: 'Тип активности',
+    logic_any: 'Любой',
+    logic_all: 'Все',
     active_filters_lbl: 'Выбрано:',
     no_techs: 'Нет навыков и технологий',
     no_domains: 'Нет областей',
@@ -17,8 +19,12 @@ const DICTIONARY = {
     btn_load_sample: 'Загрузить демо-данные (RU)',
     empty_filter: 'Нет записей, соответствующих фильтрам',
     today: 'Сегодня',
-    sec_exp: 'Career Experience',
-    sec_sub: 'Projects & Activities',
+    sec_exp: 'Опыт работы',
+    sec_sub: 'Проекты и активности',
+    legend_proj: 'Проект',
+    legend_act: 'Активность',
+    zoom_in_title: 'Увеличить масштаб',
+    zoom_out_title: 'Уменьшить масштаб',
     details_title: 'Детали записи',
     editor_new: 'Новая запись',
     editor_edit: 'Редактирование записи',
@@ -66,6 +72,27 @@ const DICTIONARY = {
     lvl_Practiced: 'Практика',
     lvl_Applied: 'Применено в проекте',
     lvl_Professional: 'Профессионально',
+    enum_Experience: 'Опыт работы',
+    enum_Project: 'Проект',
+    enum_Activity: 'Активность',
+    enum_Conference: 'Конференция',
+    enum_Webinar: 'Вебинар',
+    enum_Course: 'Курс',
+    enum_Self_study: 'Самообучение',
+    enum_Experiment: 'Эксперимент',
+    enum_Primary: 'Основная',
+    enum_Secondary: 'Второстепенная',
+    enum_Background: 'Фоновая',
+    enum_Completed: 'Завершён',
+    enum_In_Progress: 'В процессе',
+    enum_Planned: 'Запланирован',
+    enum_Archived: 'В архиве',
+    enum_Personal: 'Личный',
+    enum_Educational: 'Учебный',
+    enum_Commercial: 'Коммерческий',
+    enum_Professional_Work: 'Коммерческий опыт',
+    enum_Personal_Project: 'Личный проект',
+    enum_Conference_Webinar: 'Конференция / Вебинар',
   },
   en: {
     btn_import: 'Import JSON',
@@ -78,6 +105,8 @@ const DICTIONARY = {
     filter_levels: 'Proficiency Level',
     filter_domains: 'Domains',
     filter_types: 'Activity Type',
+    logic_any: 'Any',
+    logic_all: 'All',
     active_filters_lbl: 'Active:',
     no_techs: 'No skills or technologies',
     no_domains: 'No domains',
@@ -87,6 +116,10 @@ const DICTIONARY = {
     today: 'Today',
     sec_exp: 'Career Experience',
     sec_sub: 'Projects & Activities',
+    legend_proj: 'Project',
+    legend_act: 'Activity',
+    zoom_in_title: 'Zoom In',
+    zoom_out_title: 'Zoom Out',
     details_title: 'Record Details',
     editor_new: 'New Record',
     editor_edit: 'Edit Record',
@@ -150,6 +183,8 @@ const TRAVEL_OVERRIDES = {
     btn_load_sample: 'Загрузить демо-поездки (RU)',
     sec_exp: 'Зимовки и длительное проживание',
     sec_sub: 'Путешествия, туры и уикенды',
+    legend_proj: 'Поездка / Тур',
+    legend_act: 'Уикенд / Событие',
     lbl_domains: 'Страны (через запятую)',
     lbl_techs: 'Города и формат посещения',
     btn_add_tech: '+ Город / Локация',
@@ -168,6 +203,9 @@ const TRAVEL_OVERRIDES = {
     lvl_Practiced: 'Активный / Горы',
     lvl_Applied: 'Workation (Удалёнка)',
     lvl_Professional: 'Пляжный / Релакс',
+    enum_Experience: 'Длительная поездка',
+    enum_Project: 'Путешествие',
+    enum_Activity: 'Уикенд / Событие',
   },
   en: {
     search_placeholder: 'Search trips, countries, cities, notes...',
@@ -181,6 +219,8 @@ const TRAVEL_OVERRIDES = {
     btn_load_sample: 'Load Demo Trips (EN)',
     sec_exp: 'Long Stays & Living Abroad',
     sec_sub: 'Trips, Tours & Weekends',
+    legend_proj: 'Trip / Tour',
+    legend_act: 'Weekend / Event',
     lbl_domains: 'Countries (comma-separated)',
     lbl_techs: 'Cities & Trip Style',
     btn_add_tech: '+ City / Location',
@@ -199,6 +239,9 @@ const TRAVEL_OVERRIDES = {
     lvl_Practiced: 'Active / Hiking',
     lvl_Applied: 'Workation',
     lvl_Professional: 'Beach / Relax',
+    enum_Experience: 'Long Stay',
+    enum_Project: 'Trip',
+    enum_Activity: 'Weekend / Event',
   },
 };
 
@@ -244,39 +287,43 @@ class I18nService {
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.set('lang', newLang);
-      window.history.replaceState({}, '', url.toString());
-    }
-
-    if (typeof document !== 'undefined') {
-      document.documentElement.lang = this.getUiLang();
-      this.applyStaticDOM();
-    }
-  }
-
-  t(key) {
-    const uiLang = this.getUiLang();
-    if (this.mode === 'travel' && TRAVEL_OVERRIDES[uiLang]?.[key]) {
-      return TRAVEL_OVERRIDES[uiLang][key];
-    }
-    return DICTIONARY[uiLang]?.[key] || DICTIONARY.ru[key] || key;
-  }
-
-  tLevel(levelKey) {
-    return this.t('lvl_' + levelKey);
-  }
-
-  applyStaticDOM() {
-    if (typeof document === 'undefined') return;
-    document.querySelectorAll('[data-i18n]').forEach(el => {
-      el.textContent = this.t(el.dataset.i18n);
-    });
-    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-      el.placeholder = this.t(el.dataset.i18nPlaceholder);
-    });
-    document.querySelectorAll('#langToggle button').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.lang === this.lang);
-    });
-  }
+window.history.replaceState({}, '', url.toString());
 }
-
+if (typeof document !== 'undefined') {
+document.documentElement.lang = this.getUiLang();
+this.applyStaticDOM();
+}
+}
+t(key) {
+const uiLang = this.getUiLang();
+if (this.mode === 'travel' && TRAVEL_OVERRIDES[uiLang]?.[key]) {
+return TRAVEL_OVERRIDES[uiLang][key];
+}
+return DICTIONARY[uiLang]?.[key] || DICTIONARY.ru[key] || key;
+}
+tLevel(levelKey) {
+return this.t('lvl_' + levelKey);
+}
+tEnum(val) {
+if (!val) return '';
+const normalizedKey = 'enum_' + String(val).replace(/[^a-zA-Z0-9]+/g, '_');
+const translated = this.t(normalizedKey);
+return translated === normalizedKey ? val : translated;
+}
+applyStaticDOM() {
+if (typeof document === 'undefined') return;
+document.querySelectorAll('[data-i18n]').forEach(el => {
+el.textContent = this.t(el.dataset.i18n);
+});
+document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+el.placeholder = this.t(el.dataset.i18nPlaceholder);
+});
+document.querySelectorAll('[data-i18n-title]').forEach(el => {
+el.title = this.t(el.dataset.i18nTitle);
+});
+document.querySelectorAll('#langToggle button').forEach(btn => {
+btn.classList.toggle('active', btn.dataset.lang === this.lang);
+});
+}
+}
 export const i18n = new I18nService();
