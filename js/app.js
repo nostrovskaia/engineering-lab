@@ -1,9 +1,9 @@
+import { trackGoal } from './services/analytics.js';
 import { repo } from './data/repository.js';
 import { ACTIVITY_SUBTYPES, PROFICIENCY_LEVELS } from './data/schema.js';
 import { exportFullDatabase, importDatabaseFromFile } from './services/import-export.js';
 import { createDefaultFilterState, applyFilters } from './services/filters.js';
 import { i18n } from './services/i18n.js';
-import { trackGoal } from './services/analytics.js';
 import { renderTimeline } from './views/timeline.js';
 import { openRecordEditor } from './views/record-editor.js';
 import { openRecordDetails } from './views/record-details.js';
@@ -25,20 +25,44 @@ const drawerPanel = document.getElementById('drawerPanel');
 const drawerTitle = document.getElementById('drawerTitle');
 const drawerContent = document.getElementById('drawerContent');
 const activeFiltersBar = document.getElementById('activeFiltersBar');
-const filterSidebar = document.getElementById('filterSidebar');
+const filterSidebar = document.querySelector('.sidebar');
 const mobileBackdrop = document.getElementById('mobileBackdrop');
 
-function closeMobileFilters() {
-  filterSidebar?.classList.remove('is-open');
-  if (drawerPanel.classList.contains('hidden')) {
-    mobileBackdrop?.classList.add('hidden');
-  }
+function syncTechLogicButtons() {
+  document.querySelectorAll('#techLogicToggle button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === filters.techMode);
+  });
 }
 
 function openMobileFilters() {
   closeDrawer();
   filterSidebar?.classList.add('is-open');
   mobileBackdrop?.classList.remove('hidden');
+}
+
+function closeMobileFilters() {
+  filterSidebar?.classList.remove('is-open');
+  if (drawerPanel?.classList.contains('hidden')) {
+    mobileBackdrop?.classList.add('hidden');
+  }
+}
+
+function handleShowDetails(recordId) {
+  selectedRecordId = recordId;
+  refreshView();
+  const state = repo.getState();
+  const rec = state.records.find(r => r.id === recordId);
+  if (rec) {
+    trackGoal('record_open', { id: rec.id, type: rec.type, title: rec.title });
+  }
+  openDrawer(i18n.t('details_title'));
+  openRecordDetails(drawerContent, state, recordId, {
+    onEdit: recItem => handleOpenEditor(recItem),
+    onDelete: id => {
+      repo.deleteRecord(id);
+      closeDrawer();
+    },
+  });
 }
 
 function openDrawer(title) {
@@ -87,7 +111,8 @@ function renderActiveFiltersBar(state) {
       cls: 'chip--search',
       onRemove: () => {
         filters.query = '';
-        document.getElementById('searchInput').value = '';
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) searchInput.value = '';
       },
     });
   }
@@ -129,7 +154,7 @@ function renderActiveFiltersBar(state) {
     }
   });
 
-   filters.types.forEach(t => {
+  filters.types.forEach(t => {
     chips.push({
       label: i18n.tEnum(t),
       cls: 'chip--type',
@@ -179,14 +204,19 @@ function renderActiveFiltersBar(state) {
 
 function renderSidebarFilters(state) {
   const techBox = document.getElementById('filterTechnologies');
-  techBox.innerHTML = '';
-
   const visibleTechs =
     i18n.isTravelMode() && filters.domainIds.length > 0
       ? state.dictionaries.technologies.filter(
-          t => !t.countryId || filters.domainIds.includes(t.countryId)
-        )
+        t => !t.countryId || filters.domainIds.includes(t.countryId)
+      )
       : state.dictionaries.technologies;
+
+  if (i18n.isTravelMode() && filters.domainIds.length > 0) {
+    const visibleIds = new Set(visibleTechs.map(t => t.id));
+    filters.techIds = filters.techIds.filter(id => visibleIds.has(id));
+  }
+
+  techBox.innerHTML = '';
 
   if (visibleTechs.length === 0) {
     const empty = document.createElement('span');
@@ -242,7 +272,7 @@ function renderSidebarFilters(state) {
   const allTypes = ['Experience', 'Project', ...ACTIVITY_SUBTYPES];
   const typeBox = document.getElementById('filterTypes');
   typeBox.innerHTML = '';
-    allTypes.forEach(t => {
+  allTypes.forEach(t => {
     const item = createCheckboxItem(t, i18n.tEnum(t), filters.types.includes(t), () => {
       filters.types = Array.from(typeBox.querySelectorAll('input:checked')).map(i => i.value);
       if (filters.types.includes(t)) {
@@ -255,11 +285,8 @@ function renderSidebarFilters(state) {
 }
 
 function refreshView() {
-  document.querySelectorAll('#techLogicToggle button').forEach(b => {
-    const mode = (b.dataset.mode || b.textContent).trim().toUpperCase();
-    b.classList.toggle('active', mode === String(filters.techMode).toUpperCase());
-  });
   const state = repo.getState();
+  syncTechLogicButtons();
   renderSidebarFilters(state);
   renderActiveFiltersBar(state);
 
@@ -294,24 +321,6 @@ function refreshView() {
   );
 }
 
-function handleShowDetails(recordId) {
-  selectedRecordId = recordId;
-  refreshView();
-  const state = repo.getState();
-  const rec = state.records.find(r => r.id === recordId);
-  if (rec) {
-    trackGoal('record_open', { id: rec.id, type: rec.type, title: rec.title });
-  }
-  openDrawer(i18n.t('details_title'));
-  openRecordDetails(drawerContent, state, recordId, {
-    onEdit: recItem => handleOpenEditor(recItem),
-    onDelete: id => {
-      repo.deleteRecord(id);
-      closeDrawer();
-    },
-  });
-}
-
 function handleOpenEditor(record = null) {
   openDrawer(record ? i18n.t('editor_edit') : i18n.t('editor_new'));
   openRecordEditor(drawerContent, {
@@ -320,129 +329,125 @@ function handleOpenEditor(record = null) {
     onCancel: () => closeDrawer(),
   });
 }
-
 async function loadSampleData(replaceMode = false) {
   const lang = i18n.getLang();
   let url = './data/sample-data-' + lang + '.json';
-
   if (i18n.isTravelMode()) {
     url = './data/travel-' + (lang === 'en' ? 'en' : 'ru') + '.json';
   } else if (lang === 'nvo') {
     url = './data/nvo.json';
   }
-
   try {
     const res = await fetch(url);
-if (!res.ok) throw new Error('Файл не найден: ' + url);
-const json = await res.json();
-if (replaceMode) {
-repo.replaceDatabase(json);
-} else {
-repo.mergeDatabase(json);
+    if (!res.ok) throw new Error('Файл не найден: ' + url);
+    const json = await res.json();
+    if (replaceMode) {
+      repo.replaceDatabase(json);
+    } else {
+      repo.mergeDatabase(json);
+    }
+  } catch (err) {
+    console.error(err);
+    alert(err.message);
+  }
 }
-} catch (err) {
-console.error(err);
-alert(err.message);
-}
-}
-// --- Привязка глобальных событий UI ---
-document.getElementById('btnNewRecord').addEventListener('click', () => handleOpenEditor(null));
-document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
-document.getElementById('btnExport').addEventListener('click', exportFullDatabase);
+document.getElementById('btnNewRecord')?.addEventListener('click', () => handleOpenEditor(null));
+document.getElementById('btnCloseDrawer')?.addEventListener('click', closeDrawer);
+document.getElementById('btnExport')?.addEventListener('click', exportFullDatabase);
 document.getElementById('btnMobileFilters')?.addEventListener('click', openMobileFilters);
 document.getElementById('btnCloseFilters')?.addEventListener('click', closeMobileFilters);
 mobileBackdrop?.addEventListener('click', () => {
-closeMobileFilters();
-closeDrawer();
+  closeMobileFilters();
+  closeDrawer();
 });
 const fileInput = document.getElementById('fileInput');
-document.getElementById('btnImport').addEventListener('click', () => fileInput.click());
-fileInput.addEventListener('change', async e => {
-const file = e.target.files[0];
-if (!file) return;
-try {
-const hasRecords = repo.getState().records.length > 0;
-let mode = 'replace';
-if (hasRecords) {
-const shouldMerge = confirm(i18n.t('import_mode_prompt'));
-mode = shouldMerge ? 'merge' : 'replace';
-}
-await importDatabaseFromFile(file, mode);
-filters = createDefaultFilterState();
-document.getElementById('searchInput').value = '';
-selectedRecordId = null;
-closeDrawer();
-refreshView();
-} catch (err) {
-alert(err.message);
-}
-fileInput.value = '';
+document.getElementById('btnImport')?.addEventListener('click', () => fileInput?.click());
+fileInput?.addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const hasRecords = repo.getState().records.length > 0;
+    let mode = 'replace';
+    if (hasRecords) {
+      const shouldMerge = confirm(i18n.t('import_mode_prompt'));
+      mode = shouldMerge ? 'merge' : 'replace';
+    }
+    await importDatabaseFromFile(file, mode);
+    filters = createDefaultFilterState();
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) searchInput.value = '';
+    selectedRecordId = null;
+    closeDrawer();
+    refreshView();
+  } catch (err) {
+    alert(err.message);
+  }
+  fileInput.value = '';
 });
-document.getElementById('searchInput').addEventListener('input', e => {
-filters.query = e.target.value;
-refreshView();
-clearTimeout(searchTimer);
-if (filters.query.trim().length >= 2) {
-searchTimer = setTimeout(() => {
-trackGoal('filter_used', { filterType: 'search', query: filters.query.trim() });
-}, 800);
-}
+document.getElementById('searchInput')?.addEventListener('input', e => {
+  filters.query = e.target.value;
+  refreshView();
+  clearTimeout(searchTimer);
+  if (filters.query.trim().length >= 2) {
+    searchTimer = setTimeout(() => {
+      trackGoal('filter_used', { filterType: 'search', query: filters.query.trim() });
+    }, 800);
+  }
 });
-document.getElementById('btnResetFilters').addEventListener('click', () => {
-filters = createDefaultFilterState();
-document.getElementById('searchInput').value = '';
-document.querySelectorAll('#techLogicToggle button').forEach(b => {
-b.classList.toggle('active', b.dataset.mode === 'ANY');
-});
-refreshView();
+document.getElementById('btnResetFilters')?.addEventListener('click', () => {
+  filters = createDefaultFilterState();
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput) searchInput.value = '';
+  refreshView();
 });
 document.querySelectorAll('#techLogicToggle button').forEach(btn => {
-btn.addEventListener('click', () => {
-document.querySelectorAll('#techLogicToggle button').forEach(b => b.classList.remove('active'));
-btn.classList.add('active');
-filters.techMode = btn.dataset.mode;
-refreshView();
+  btn.addEventListener('click', () => {
+    filters.techMode = btn.dataset.mode;
+    refreshView();
+  });
 });
+document.getElementById('btnZoomIn')?.addEventListener('click', () => {
+  zoom = Math.min(4, +(zoom + 0.25).toFixed(2));
+  const zoomLabel = document.getElementById('zoomLabel');
+  if (zoomLabel) zoomLabel.textContent = Math.round(zoom * 100) + '%';
+  trackGoal('timeline_zoom', { direction: 'in', zoom });
+  refreshView();
 });
-document.getElementById('btnZoomIn').addEventListener('click', () => {
-zoom = Math.min(4, +(zoom + 0.25).toFixed(2));
-document.getElementById('zoomLabel').textContent = Math.round(zoom * 100) + '%';
-trackGoal('timeline_zoom', { direction: 'in', zoom });
-refreshView();
-});
-document.getElementById('btnZoomOut').addEventListener('click', () => {
-zoom = Math.max(0.25, +(zoom - 0.25).toFixed(2));
-document.getElementById('zoomLabel').textContent = Math.round(zoom * 100) + '%';
-trackGoal('timeline_zoom', { direction: 'out', zoom });
-refreshView();
+document.getElementById('btnZoomOut')?.addEventListener('click', () => {
+  zoom = Math.max(0.25, +(zoom - 0.25).toFixed(2));
+  const zoomLabel = document.getElementById('zoomLabel');
+  if (zoomLabel) zoomLabel.textContent = Math.round(zoom * 100) + '%';
+  trackGoal('timeline_zoom', { direction: 'out', zoom });
+  refreshView();
 });
 document.querySelectorAll('#langToggle button').forEach(btn => {
-btn.addEventListener('click', async () => {
-const targetLang = btn.dataset.lang;
-if (targetLang === i18n.getLang()) return;
-i18n.setLang(targetLang);
-trackGoal('lang_switch', { lang: targetLang });
-if (!isEditMode || repo.getState().records.length === 0) {
-await loadSampleData(true);
-}
-filters = createDefaultFilterState();
-document.getElementById('searchInput').value = '';
-selectedRecordId = null;
-closeDrawer();
-refreshView();
-});
+  btn.addEventListener('click', async () => {
+    const targetLang = btn.dataset.lang;
+    if (targetLang === i18n.getLang()) return;
+    i18n.setLang(targetLang);
+    trackGoal('lang_switch', { lang: targetLang });
+    if (!isEditMode || repo.getState().records.length === 0) {
+      await loadSampleData(true);
+    }
+    filters = createDefaultFilterState();
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) searchInput.value = '';
+    selectedRecordId = null;
+    closeDrawer();
+    refreshView();
+  });
 });
 async function initApp() {
-if (i18n.isTravelMode()) {
-const brandTitle = document.querySelector('.topbar__brand h1');
-if (brandTitle) brandTitle.textContent = 'Travel Lab';
-document.title = 'Travel Lab — Journey Timeline';
-}
-i18n.applyStaticDOM();
-if (!isEditMode || repo.getState().records.length === 0) {
-await loadSampleData(true);
-}
-repo.subscribe(() => refreshView());
-refreshView();
+  if (i18n.isTravelMode()) {
+    const brandTitle = document.querySelector('.topbar__brand h1');
+    if (brandTitle) brandTitle.textContent = 'Travel Lab';
+    document.title = 'Travel Lab — Journey Timeline';
+  }
+  i18n.applyStaticDOM();
+  if (!isEditMode || repo.getState().records.length === 0) {
+    await loadSampleData(true);
+  }
+  repo.subscribe(() => refreshView());
+  refreshView();
 }
 initApp();

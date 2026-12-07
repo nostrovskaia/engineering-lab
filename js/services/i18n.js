@@ -287,43 +287,43 @@ class I18nService {
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.set('lang', newLang);
-window.history.replaceState({}, '', url.toString());
-}
-if (typeof document !== 'undefined') {
-document.documentElement.lang = this.getUiLang();
-this.applyStaticDOM();
-}
-}
-t(key) {
-const uiLang = this.getUiLang();
-if (this.mode === 'travel' && TRAVEL_OVERRIDES[uiLang]?.[key]) {
-return TRAVEL_OVERRIDES[uiLang][key];
-}
-return DICTIONARY[uiLang]?.[key] || DICTIONARY.ru[key] || key;
-}
-tLevel(levelKey) {
-return this.t('lvl_' + levelKey);
-}
-tEnum(val) {
-if (!val) return '';
-const normalizedKey = 'enum_' + String(val).replace(/[^a-zA-Z0-9]+/g, '_');
-const translated = this.t(normalizedKey);
-return translated === normalizedKey ? val : translated;
-}
-applyStaticDOM() {
-if (typeof document === 'undefined') return;
-document.querySelectorAll('[data-i18n]').forEach(el => {
-el.textContent = this.t(el.dataset.i18n);
-});
-document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-el.placeholder = this.t(el.dataset.i18nPlaceholder);
-});
-document.querySelectorAll('[data-i18n-title]').forEach(el => {
-el.title = this.t(el.dataset.i18nTitle);
-});
-document.querySelectorAll('#langToggle button').forEach(btn => {
-btn.classList.toggle('active', btn.dataset.lang === this.lang);
-});
-}
+      window.history.replaceState({}, '', url.toString());
+    }
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = this.getUiLang();
+      this.applyStaticDOM();
+    }
+  }
+  t(key) {
+    const uiLang = this.getUiLang();
+    if (this.mode === 'travel' && TRAVEL_OVERRIDES[uiLang]?.[key]) {
+      return TRAVEL_OVERRIDES[uiLang][key];
+    }
+    return DICTIONARY[uiLang]?.[key] || DICTIONARY.ru[key] || key;
+  }
+  tLevel(levelKey) {
+    return this.t('lvl_' + levelKey);
+  }
+  tEnum(val) {
+    if (!val) return '';
+    const normalizedKey = 'enum_' + String(val).replace(/[^a-zA-Z0-9]+/g, '_');
+    const translated = this.t(normalizedKey);
+    return translated === normalizedKey ? val : translated;
+  }
+  applyStaticDOM() {
+    if (typeof document === 'undefined') return;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.textContent = this.t(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      el.placeholder = this.t(el.dataset.i18nPlaceholder);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      el.title = this.t(el.dataset.i18nTitle);
+    });
+    document.querySelectorAll('#langToggle button').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === this.lang);
+    });
+  }
 }
 export const i18n = new I18nService();
