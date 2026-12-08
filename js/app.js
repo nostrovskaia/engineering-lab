@@ -439,6 +439,7 @@ document.querySelectorAll('#langToggle button').forEach(btn => {
 });
 async function initApp() {
   if (i18n.isTravelMode()) {
+    document.body.classList.add('is-travel-mode');
     const brandTitle = document.querySelector('.topbar__brand h1');
     if (brandTitle) brandTitle.textContent = 'Travel Lab';
     document.title = 'Travel Lab — Journey Timeline';

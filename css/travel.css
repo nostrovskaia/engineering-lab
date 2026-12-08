@@ -1,0 +1,209 @@
+/* --- Тема Travel Lab: Глубокий синий/графит, бирюза, нежно-жёлтый (#fffcd2), неоновый медный и изумрудная схема --- */
+html:has(body.is-travel-mode),
+body.is-travel-mode {
+  --bg-canvas: #060a12;
+  --bg-surface: #0b1220;
+  --bg-panel: rgba(11, 18, 32, 0.86);
+  --bg-elevated: #131e33;
+
+  --border-subtle: rgba(56, 189, 248, 0.18);
+  --border-accent: rgba(232, 112, 64, 0.52);
+
+  --accent-cyan: #22d3ee;
+  --accent-cyan-glow: rgba(34, 211, 238, 0.42);
+  --accent-violet: #e87040;
+  --accent-violet-glow: rgba(232, 112, 64, 0.45);
+  --accent-pink: #ec4899;
+  --accent-emerald: #10b981;
+  --accent-emerald-glow: rgba(16, 185, 129, 0.36);
+
+  background-color: #060a12;
+  /* Одиночный слой микросхемы 120x120 с изумрудно-зелёными линиями (#10b981) */
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(34, 211, 238, 0.15) 0%, transparent 48%),
+    radial-gradient(circle at 80% 75%, rgba(232, 112, 64, 0.13) 0%, transparent 50%),
+    url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyMCAxMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTBiOTgxIiBzdHJva2Utb3BhY2l0eT0iMC4xMiIgc3Ryb2tlLXdpZHRoPSIxLjIiPjxwYXRoIGQ9Ik0wIDIwaDMwbDE1IDE1aDMwbDE1LTE1aDMwIi8+PHBhdGggZD0iTTAgOTBoMjBsMTUtMTVoNDBsMTUtMTVoMzAiLz48cGF0aCBkPSJNMjAgMHYyMGwxNSAxNXY0MGwtMTUgMTV2MzAiLz48cGF0aCBkPSJNMTAwIDB2MzBsLTE1IDE1djMwbDE1IDE1djMwIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSIyMCIgcj0iMi41IiBmaWxsPSIjMDYwYTEyIi8+PGNpcmNsZSBjeD0iNzUiIGN5PSIzNSIgcj0iMi41IiBmaWxsPSIjMTBiOTgxIiBmaWxsLW9wYWNpdHk9IjAuMjUiLz48Y2lyY2xlIGN5PSI3NSIgY3g9IjM1IiByPSIyLjUiIGZpbGw9IiMwNjBhMTIiLz48Y2lyY2xlIGN4PSI4NSIgY3k9IjYwIiByPSIzIiBmaWxsPSIjMTBiOTgxIiBmaWxsLW9wYWNpdHk9IjAuMiIvPjwvZz48L3N2Zz4=");
+  background-size: 100% 100%, 100% 100%, 120px 120px;
+}
+
+body.is-travel-mode .topbar::before {
+  background: linear-gradient(90deg, #22d3ee, #fffcd2, #e87040);
+}
+
+body.is-travel-mode .topbar__brand h1 {
+  background: linear-gradient(90deg, #f8fafc, #67e8f9, #ffaa80);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body.is-travel-mode .btn--primary {
+  background: linear-gradient(135deg, #22d3ee, #0284c7);
+  color: #060a12;
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.45);
+}
+
+body.is-travel-mode .badge--version {
+  background: rgba(232, 112, 64, 0.18);
+  color: #ffaa80;
+  border-color: rgba(232, 112, 64, 0.55);
+  box-shadow: 0 0 12px rgba(232, 112, 64, 0.28);
+}
+
+body.is-travel-mode .badge--count {
+  background: #e87040;
+  color: #060a12;
+  box-shadow: 0 0 12px rgba(232, 112, 64, 0.55);
+}
+
+/* 4 группы фильтров: Бирюза -> Изумруд -> Медный неон -> Нежно-жёлтый (#fffcd2) */
+body.is-travel-mode .sidebar .filter-group:nth-of-type(1) .filter-group__title {
+  background: linear-gradient(90deg, rgba(34, 211, 238, 0.18), transparent);
+  border-left-color: #22d3ee;
+  color: #67e8f9;
+}
+
+body.is-travel-mode .sidebar .filter-group:nth-of-type(2) .filter-group__title {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), transparent);
+  border-left-color: #10b981;
+  color: #6ee7b7;
+}
+
+body.is-travel-mode .sidebar .filter-group:nth-of-type(3) .filter-group__title {
+  background: linear-gradient(90deg, rgba(232, 112, 64, 0.22), transparent);
+  border-left-color: #e87040;
+  color: #ffaa80;
+}
+
+body.is-travel-mode .sidebar .filter-group:nth-of-type(4) .filter-group__title {
+  background: linear-gradient(90deg, rgba(255, 252, 210, 0.18), transparent);
+  border-left-color: #fffcd2;
+  color: #fffcd2;
+}
+
+/* Чипсы активных фильтров */
+body.is-travel-mode .filter-chip.chip--tech {
+  background: rgba(34, 211, 238, 0.16);
+  border-color: rgba(34, 211, 238, 0.45);
+  color: #67e8f9;
+}
+
+body.is-travel-mode .filter-chip.chip--level {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+
+body.is-travel-mode .filter-chip.chip--domain {
+  background: rgba(232, 112, 64, 0.2);
+  border-color: rgba(232, 112, 64, 0.55);
+  color: #ffaa80;
+}
+
+body.is-travel-mode .filter-chip.chip--type {
+  background: rgba(255, 252, 210, 0.16);
+  border-color: rgba(255, 252, 210, 0.48);
+  color: #fffcd2;
+}
+
+/* Карточка деталей (зелёные вертикальные полоски сохранены) */
+body.is-travel-mode .details-title {
+  background: linear-gradient(90deg, #22d3ee, #10b981, #fffcd2);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body.is-travel-mode .details-subtitle {
+  color: #ffaa80;
+}
+
+body.is-travel-mode .details-block h4 {
+  border-left: 3px solid #10b981;
+  color: #6ee7b7;
+}
+
+body.is-travel-mode .detail-tech-item {
+  border-left: 3px solid #10b981;
+}
+
+body.is-travel-mode .tech-link-card {
+  border-left-color: #10b981;
+}
+
+/* Изумрудно-зелёная полоса календаря и разделительные линии годов */
+body.is-travel-mode .tl-axis {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(5, 150, 105, 0.1), rgba(6, 10, 18, 0.94));
+  border-bottom: 1.5px solid rgba(16, 185, 129, 0.52);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.12);
+}
+
+body.is-travel-mode .tl-year-marker {
+  border-left: 1.5px dashed rgba(16, 185, 129, 0.48);
+  box-shadow: -1px 0 8px rgba(16, 185, 129, 0.14);
+}
+
+body.is-travel-mode .tl-year-marker span {
+  color: #6ee7b7;
+  text-shadow: 0 0 10px rgba(16, 185, 129, 0.48);
+}
+
+/* Разделители секций: верхний — бирюзовый, нижний — неоновый медный */
+body.is-travel-mode .tl-divider--exp {
+  border-top-color: rgba(34, 211, 238, 0.4);
+  background: linear-gradient(90deg, rgba(34, 211, 238, 0.12), transparent 42%);
+  color: #67e8f9;
+}
+
+body.is-travel-mode .tl-divider--sub {
+  border-top-color: rgba(232, 112, 64, 0.65);
+  background: linear-gradient(90deg, rgba(232, 112, 64, 0.2), transparent 45%);
+  color: #ff9e6d;
+  text-shadow: 0 0 12px rgba(232, 112, 64, 0.72);
+}
+
+/* Карточки на таймлайне: Опыт — бирюза, Поездки — нежно-жёлтый (#fffcd2), Уикенды — глубокий сине-изумрудный */
+body.is-travel-mode .tl-item--experience {
+  background: linear-gradient(90deg, rgba(34, 211, 238, 0.22), rgba(2, 132, 199, 0.12));
+  border-color: rgba(34, 211, 238, 0.75);
+  border-left-color: #22d3ee;
+  color: #f0f9ff;
+  box-shadow: 0 4px 12px rgba(34, 211, 238, 0.18);
+}
+
+body.is-travel-mode .tl-item--experience.tl-item--selected {
+  background: linear-gradient(90deg, #06283d, #0a3d5c);
+  border-color: #22d3ee;
+  border-left-color: #22d3ee;
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.58), inset 0 0 12px rgba(34, 211, 238, 0.26);
+}
+
+body.is-travel-mode .tl-item--project {
+  background: linear-gradient(90deg, rgba(255, 252, 210, 0.2), rgba(235, 230, 175, 0.1));
+  border-color: rgba(255, 252, 210, 0.75);
+  border-left-color: #fffcd2;
+  color: #fffcd2;
+  box-shadow: 0 4px 14px rgba(255, 252, 210, 0.18);
+}
+
+body.is-travel-mode .tl-item--project.tl-item--selected {
+  background: linear-gradient(90deg, #383519, #524e24);
+  border-color: #fffcd2;
+  border-left-color: #fffcd2;
+  box-shadow: 0 0 22px rgba(255, 252, 210, 0.55), inset 0 0 12px rgba(255, 252, 210, 0.25);
+}
+
+body.is-travel-mode .tl-item--activity {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(16, 185, 129, 0.12));
+  border-color: rgba(56, 189, 248, 0.65);
+  border-left-color: #38bdf8;
+  color: #f0f9ff;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.16);
+}
+
+body.is-travel-mode .tl-item--activity.tl-item--selected {
+  background: linear-gradient(90deg, #0c2d48, #144266);
+  border-color: #38bdf8;
+  border-left-color: #38bdf8;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.55), inset 0 0 12px rgba(56, 189, 248, 0.25);
+}
